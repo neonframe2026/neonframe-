@@ -793,7 +793,9 @@ const mRecontacted = (o) => !!o.recontacted_at || ['recontacted', 'discount_offe
 // Zeitpunkt der Erinnerung (Status manuell umgestellt, ohne Mail: 12 Std. nach dem Angebot)
 const mRecAt = (o) => o.recontacted_at || new Date(new Date(o.created_at).getTime() + 12 * 3600000).toISOString()
 const mDiscOk = (o) => mRecontacted(o) && mHours(mRecAt(o)) >= 12
-const mIsRed = (o) => !o.mail_pause && !(o.black_week && !['confirmed', 'in_production', 'shipped', 'delivered'].includes(o.status)) && ((mHours(o.created_at) >= 12 && o.status === 'offer_sent') || (o.status === 'recontacted' && !o.extra_discount_applied && mDiscOk(o)) || mReviewDue(o) || mDiscReminderDue(o))
+const mExBW = (o) => !['confirmed', 'in_production', 'shipped', 'delivered'].includes(o.status) && !!(o.bw_mail1_sent_at || o.bw_mail2_sent_at || o.bw_mail_switch_sent_at ||
+  (new Date(o.created_at).getTime() >= new Date('2026-11-12T00:00:00+01:00').getTime() && new Date(o.created_at).getTime() < new Date('2026-12-01T00:00:00+01:00').getTime()))
+const mIsRed = (o) => !o.mail_pause && !mExBW(o) && !(o.black_week && !['confirmed', 'in_production', 'shipped', 'delivered'].includes(o.status)) && ((mHours(o.created_at) >= 12 && o.status === 'offer_sent') || (o.status === 'recontacted' && !o.extra_discount_applied && mDiscOk(o)) || mReviewDue(o) || mDiscReminderDue(o))
 const mDate = (d) => d ? new Date(d).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '–'
 const mEur = (n) => `€ ${(parseFloat(n) || 0).toFixed(2)}`
 const mStatus = (v) => STATUS_OPTIONS.find(s => s.value === v) || STATUS_OPTIONS[0]
