@@ -73,6 +73,10 @@ function step(o) {
   if (!o.customer_email || o.status === 'unsubscribed' || o.unsubscribed) return null
   // Black-Week-Angebote bekommen keine normalen Erinnerungs- und Rabatt-Mails, sondern die zwei Black-Week-Mails
   if (o.black_week && !BOUGHT.includes(o.status)) return bwStep(o)
+  // Nach Black Week: ehemalige Black-Week-Angebote bekommen keine automatischen Erinnerungs-/Rabatt-Mails mehr
+  const exBW = o.bw_mail1_sent_at || o.bw_mail2_sent_at || o.bw_mail_switch_sent_at ||
+    (t(o.created_at) >= t('2026-11-12T00:00:00+01:00') && t(o.created_at) < t('2026-12-01T00:00:00+01:00'))
+  if (exBW && !BOUGHT.includes(o.status)) return null
   if (BOUGHT.includes(o.status)) {
     if (o.review_email_sent_at) return null
     // Bewertung nur, wenn das Schild wirklich zugestellt ist (3 Tage danach)
