@@ -75,6 +75,10 @@ export async function POST(req) {
     const { id, notify, edit } = await req.json()
     const { offer: o, next } = await load(req, id)
 
+    // Alte Angebote: Montagefoto (Lieferumfang) ist auf Platz 2 gerutscht -> zurück auf Platz 3
+    const liefFix = !o.preview_image_3 && !!o.preview_image_2 && !o.neon_variants?.versions?.length
+    if (liefFix) { o.preview_image_3 = o.preview_image_2; o.preview_image_2 = null }
+
     // Eigene Änderungen aus dem Admin übernehmen (Komma oder Punkt erlaubt)
     const ed = edit || {}
     const num = v => { const t = String(v ?? '').trim(); if (!t) return NaN; return t.includes(',') ? parseFloat(t.replace(/\./g, '').replace(',', '.')) : parseFloat(t) }
@@ -105,7 +109,8 @@ export async function POST(req) {
       base_price: base, net_price: r2(net), final_price: r2(net * vat), rrp_price: r2(base * vat), ek_net: next.ek,
       size_options: next.size_options.length ? next.size_options : null,
       ...(imgs[0] ? { preview_image: imgs[0] } : {}),
-      ...(imgs[1] ? { preview_image_2: imgs[1] } : (ed.rm1 || ed.rm2) ? { preview_image_2: null } : {}),
+      ...(imgs[1] ? { preview_image_2: imgs[1] } : (ed.rm1 || ed.rm2 || liefFix) ? { preview_image_2: null } : {}),
+      ...(liefFix ? { preview_image_3: o.preview_image_3 } : {}),
       ...(ed.checkout_image ? { checkout_image: ed.checkout_image } : imgs.length ? { checkout_image: null } : {}),
       ...(typeof ed.customer_note === 'string' ? { customer_note: ed.customer_note.trim() || null } : {}),
     }
