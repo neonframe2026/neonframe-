@@ -83,7 +83,9 @@ export default function TncUpdatePage2({ id, onBack, CheckoutImageField, uploadC
     if (r) setF(p => ({ ...p, width: String(r.w), height: String(r.h), final: String(r2(r.vk * 1.10)).replace('.', ',') }))
   }
   const tncImgs = d ? [d.after.realistic_image || '', d.after.design_image || ''] : ['', '']
-  const oldImgs = d ? [d.before.offer.preview_image || null, d.before.offer.preview_image_2 || null] : [null, null]
+  // Alte Angebote: Montagefoto (Lieferumfang) auf Platz 2 gerutscht -> gehört auf Platz 3
+  const legacyLief = !!d && !d.before.offer.preview_image_3 && !!d.before.offer.preview_image_2 && !d.before.offer.neon_variants?.versions?.length
+  const oldImgs = d ? [d.before.offer.preview_image || null, legacyLief ? null : (d.before.offer.preview_image_2 || null)] : [null, null]
   const imgs = [0, 1].map(i => rm[i] ? null : (own[i] || pick[i] || tncImgs[i] || oldImgs[i] || null))
   const slotSet = (i, o, p, r) => { setOwn(x => { const n = [...x]; n[i] = o; return n }); setPick(x => { const n = [...x]; n[i] = p; return n }); setRm(x => { const n = [...x]; n[i] = r; return n }) }
 
@@ -115,6 +117,7 @@ export default function TncUpdatePage2({ id, onBack, CheckoutImageField, uploadC
       size_options: all.filter(r => r.w !== w),
       preview_image: pv[0] || o.preview_image, preview_image_2: pv[1] || null,
       neon_variants: null, // Vorschau zeigt, wie die neue Variante aussieht
+      preview_image_3: legacyLief ? o.preview_image_3 || o.preview_image_2 : o.preview_image_3,
       customer_note: f.note.trim() || null,
     }
   }
