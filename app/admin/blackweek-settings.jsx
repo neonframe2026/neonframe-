@@ -30,7 +30,10 @@ export default function BlackWeekSettings() {
       const all = await (await fetch('/api/offers', { cache: 'no-store' })).json()
       const arr = Array.isArray(all) ? all : []
       setTestOffer(arr.find(o => o.preview_image && parseFloat(o.base_price) > 0) || null)
-      const list = arr.filter(o => o.black_week)
+      // Nur die laufende Aktion zählen: aus = 0, an = nur Angebote seit dem Start
+      const cur = s.black_week || {}
+      const since = cur.started_at ? new Date(cur.started_at).getTime() : 0
+      const list = !cur.on ? [] : arr.filter(o => o.black_week && Math.max(new Date(o.created_at).getTime() || 0, new Date(o.bw_mail_switch_sent_at).getTime() || 0) >= since)
       const bought = list.filter(o => BOUGHT.includes(o.status))
       setStats({ n: list.length, b: bought.length, sum: bought.reduce((a, o) => a + (parseFloat(o.final_price) || 0), 0) })
     } catch {}
