@@ -2257,10 +2257,11 @@ h1{font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.02em;margin-b
             const extra = rows.filter(r => r.w !== cur?.w)
       if (extra.length) setSizeRows(extra.map(r => ({ w: String(r.w), h: String(r.h), vk: de(r.vk) })))       // Bilder von TNC: 1 = realistische 3D-Vorschau, 2 = Design
       const pics = [d.realistic_image, d.design_image].filter(Boolean)
-      const loaded = []
-      for (const u of pics) { try { const b = await (await fetch('/api/tnc-image?url=' + encodeURIComponent(u))).blob(); loaded.push(await compressImage(b)) } catch {} }
-      try { loaded.push(await compressImage(await (await fetch('/Lieferumfang.png')).blob())) } catch {}
-      if (loaded.length) setImgSrcs(loaded)
+      const loaded = [null, null, null] // Platz 1 + 2 = Bilder von TNC, Platz 3 = immer Montagefoto (Lieferumfang)
+      let slot = 0
+      for (const u of pics) { try { const b = await (await fetch('/api/tnc-image?url=' + encodeURIComponent(u))).blob(); loaded[slot++] = await compressImage(b) } catch {} }
+      try { loaded[2] = await compressImage(await (await fetch('/Lieferumfang.png')).blob()) } catch {}
+      if (loaded.some(Boolean)) setImgSrcs(loaded)
       setFormKey(k => k + 1)
       let dup = null
       try { const all = await (await fetch('/api/offers')).json(); dup = (Array.isArray(all) ? all : []).find(o => String(o.offer_num) === String(d.num)) } catch {}
