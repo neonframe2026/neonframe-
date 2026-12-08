@@ -1838,6 +1838,133 @@ const kPlateCol = (v) => !String(v || '').trim() ? '' : /schwarz|black/i.test(v)
 const kUse = (v) => !String(v || '').trim() ? '' : /au(ß|ss)en|draussen|ip65/i.test(v) ? 'Außen IP65' : 'Innen'
 function KAbgleich({ req, f, selects }) {
   const [open, setOpen] = useState(false)
+  const [big, setBig] = useState(false)
+  const rows = []
+  // Breite: Kunde gibt nur die Breite an, ±2 cm zählt als gleich
+  const kw = parseFloat(String(req.width).replace(',', '.')), tw = parseFloat(String(f.w).replace(',', '.'))
+  if (req.width) rows.push({ k: 'Breite', a: kw ? `${kw} cm` : req.width, b: tw ? `${tw}${f.h ? ' × ' + f.h : ''} cm` : '–', ok: !kw || (tw && Math.abs(kw - tw) <= 2), short: kw ? `Kunde ${kw} cm, TNC ${tw || '–'} cm` : '' })
+  // Farben: bei Text der Kundenwunsch, bei Logos die Farben, die an TNC gesendet wurden (Anna)
+  const logo = req.kind === 'logo'
+  const kc = kCols(logo ? (req.sentColors || (req.suggest || []).join(', ')) : req.customerColors), tc = kCols(f.color)
+  if (kc.length) {
+    const kn = kc.map(kNorm), tn = tc.map(kNorm)
+    const add = tc.filter(c => !kn.includes(kNorm(c))), miss = kc.filter(c => !tn.includes(kNorm(c)))
+    rows.push({ k: logo ? 'Farben (Anna)' : 'Farben', a: kc.join(', '), b: tc.length ? tc.map(c => add.includes(c) ? <b key={c} style={{ color: '#f59e0b' }}>{c} (neu)</b> : c).reduce((x, y) => [x, ', ', y]) : '–', ok: !add.length && !miss.length, short: [add.length ? '+ ' + add.join(', ') : '', miss.length ? 'fehlt: ' + miss.join(', ') : ''].filter(Boolean).join(' · ') })
+  }
+  const one = (k, a, b) => { if (a) rows.push({ k, a, b: b || '–', ok: a === b, short: `Kunde ${a}, TNC ${b || '–'}` }) }
+  one('Rückwand', kPlate(req.backplate), selects.backplate)
+  one('Rückwandfarbe', kPlateCol(req.backplateColor), selects.backplate_color)
+  one('Ausführung', kUse(req.usage), selects.usage)
+  if (!rows.length) return null
+  const bad = rows.filter(r => !r.ok)
+  const good = !bad.length
+  const c = good ? '#22c55e' : '#f59e0b'
+  const file = req.logo || req.preview // Datei, die an TNC ging
+  const td = { padding: '7px 6px', verticalAlign: 'middle' }
+  return (
+    <div style={{ border: `1px solid ${c}66`, background: good ? '#22c55e14' : '#f59e0b17', borderRadius: 14, padding: '12px 14px' }}>
+      <div onClick={() => setOpen(o => !o)} style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+        <span style={{ fontSize: 17, color: c }}>{good ? '✓' : '⚠'}</span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <b style={{ fontSize: 14, color: good ? c : 'var(--text)' }}>{good ? 'Passt zur Kundenanfrage' : `${bad.length} ${bad.length === 1 ? 'Abweichung' : 'Abweichungen'} zur Kundenanfrage`}</b>
+          {!good && <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>{bad.map(r => `${r.k}: ${r.short}`).join(' · ')}</div>}
+        </div>
+        <span style={{ fontSize: 12.5, color: C_NEON, textDecoration: 'underline', whiteSpace: 'nowrap' }}>{open ? 'Zuklappen' : 'Details'}</span>
+      </div>
+      {open && <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 10, fontSize: 13 }}>
+        <thead><tr>{['', 'Kunde', 'TNC', ''].map((h, i) => <th key={i} style={{ textAlign: 'left', fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '.05em', padding: '4px 6px' }}>{h}</th>)}</tr></thead>
+        <tbody>
+          {file && <tr style={{ borderTop: '1px solid var(--border)' }}>
+            <td style={{ ...td, color: 'var(--text-muted)' }}>Datei</td>
+            <td style={td} colSpan={3}><img src={file} alt="Kundendatei" title="Groß anzeigen" onClick={() => setBig(true)} style={{ width: 56, height: 56, objectFit: 'contain', background: '#0b0c10', border: '1px solid var(--border)', borderRadius: 8, cursor: 'zoom-in', display: 'block' }} /></td>
+          </tr>}
+          {rows.map(r => <tr key={r.k} style={{ borderTop: '1px solid var(--border)' }}>
+            <td style={{ ...td, color: 'var(--text-muted)' }}>{r.k}</td><td style={td}>{r.a}</td>
+            <td style={{ ...td, ...(r.ok || r.k.startsWith('Farben') ? {} : { color: '#f59e0b', fontWeight: 700 }) }}>{r.b}</td>
+            <td style={{ ...td, color: r.ok ? '#22c55e' : '#f59e0b', fontWeight: 800 }}>{r.ok ? '✓' : '⚠'}</td></tr>)}
+        </tbody>
+      </table>}
+      {big && file && <KZoom src={file} onClose={() => setBig(false)} />}
+    </div>
+  )
+}
+
+// Vollbild mit Zoom (Original-Größe, + / − / Mausrad)
+function KZoom({ src, onClose }) {
+  const [z, setZ] = useState(1)
+  const zoom = (d) => setZ(v => Math.min(8, Math.max(0.1, Math.round((v * d) * 100) / 100)))
+  const b = { background: '#ffffff1a', border: '1px solid #ffffff33', color: '#fff', borderRadius: 10, minWidth: 42, height: 40, fontSize: 18, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit', padding: '0 10px' }
+  return (
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 10001, background: 'rgba(0,0,0,.92)', overflow: 'auto' }} onWheel={e => { e.preventDefault?.(); zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15) }}>
+      <div style={{ minWidth: '100%', minHeight: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 70, boxSizing: 'border-box' }}>
+        <img src={src} alt="" onClick={e => e.stopPropagation()} style={{ width: 'auto', maxWidth: 'none', transform: `scale(${z})`, transformOrigin: 'center', transition: 'transform .12s', background: '#fff1', borderRadius: 6 }} />
+      </div>
+      <div onClick={e => e.stopPropagation()} style={{ position: 'fixed', top: 14, right: 14, display: 'flex', gap: 8, alignItems: 'center' }}>
+        <button style={b} onClick={() => zoom(1 / 1.25)}>−</button>
+        <button style={{ ...b, fontSize: 13 }} onClick={() => setZ(1)}>{Math.round(z * 100)}%</button>
+        <button style={b} onClick={() => zoom(1.25)}>+</button>
+        <a href={src} target="_blank" rel="noreferrer" style={{ ...b, fontSize: 13, display: 'flex', alignItems: 'center', textDecoration: 'none' }}>↗ Öffnen</a>
+        <button style={b} onClick={onClose}>✕</button>
+      </div>
+    </div>
+  )
+}
+
+// „Alle TNC-Bilder“: aus allen Bildern von TNC Bild 1 oder Bild 2 wählen
+function TncPicker({ f, setImgSrcs }) {
+  const [open, setOpen] = useState(false)
+  const [sel, setSel] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const list = (f.tncImages || []).map((x, i, a) => ({ ...x, label: x.kind === 'real' ? '3D-Vorschau' : (x.name || `Design ${a.slice(0, i + 1).filter(y => y.kind !== 'real').length}`) }))
+  if (!list.length) return null
+  const cur = f.tncCur || []
+  const px = (u) => '/api/tnc-image?url=' + encodeURIComponent(u)
+  async function take(slot) {
+    if (!sel) return
+    setBusy(true)
+    try {
+      const img = await compressImage(await (await fetch(px(sel))).blob())
+      setImgSrcs(prev => { const n = [...(prev || [])]; while (n.length < 3) n.push(null); n[slot] = img; return n })
+      const c = [...cur]; c[slot] = sel; f.tncCur = c
+      setOpen(false); setSel(null)
+    } catch (e) { alert('Bild konnte nicht geladen werden: ' + e.message) }
+    setBusy(false)
+  }
+  const small = typeof window !== 'undefined' && window.innerWidth < 700
+  const pb = { flex: 1, background: C_NEON, color: '#04101f', border: 'none', borderRadius: 10, padding: 12, fontWeight: 800, fontSize: 14, cursor: sel && !busy ? 'pointer' : 'not-allowed', opacity: sel && !busy ? 1 : .5, fontFamily: 'inherit' }
+  return (
+    <>
+      <div style={{ textAlign: 'right', marginTop: -4 }}><span onClick={() => setOpen(true)} style={{ color: C_NEON, fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>🖼 Alle TNC-Bilder ({list.length})</span></div>
+      {open && <div onClick={() => !busy && setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0,0,0,.6)', display: 'flex', alignItems: small ? 'flex-end' : 'center', justifyContent: 'center' }}>
+        <div onClick={e => e.stopPropagation()} style={{ background: '#15171d', color: '#f1f2f5', border: '1px solid #2a2d36', width: small ? '100%' : 660, maxHeight: '86vh', overflowY: 'auto', borderRadius: small ? '18px 18px 0 0' : 16, padding: small ? '12px 14px 16px' : 18, boxSizing: 'border-box' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <b style={{ fontSize: 15 }}>Alle Bilder von TNC</b>
+            <span onClick={() => setOpen(false)} style={{ color: '#8a8f9c', fontSize: 18, cursor: 'pointer', padding: '0 4px' }}>✕</span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: small ? '1fr 1fr' : 'repeat(3, 1fr)', gap: 10 }}>
+            {list.map(x => {
+              const on = sel === x.url, now = cur.indexOf(x.url)
+              return (
+                <div key={x.url} onClick={() => setSel(x.url)} style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', cursor: 'pointer', background: '#000', border: `2px solid ${on ? '#22c55e' : '#2a2d36'}`, boxShadow: on ? '0 0 0 3px rgba(34,197,94,.25)' : 'none' }}>
+                  <img src={px(x.url)} alt="" style={{ width: '100%', height: small ? 92 : 110, objectFit: 'cover', display: 'block' }} />
+                  {on && <span style={{ position: 'absolute', right: 6, top: 6, width: 20, height: 20, borderRadius: '50%', background: '#22c55e', color: '#fff', fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✓</span>}
+                  <div style={{ padding: '5px 8px', fontSize: 11.5, color: '#c9ccd4', background: '#0b0c10' }}>{x.label}{now >= 0 && <b style={{ color: '#e8b130' }}> · jetzt Bild {now + 1}</b>}</div>
+                </div>
+              )
+            })}
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+            <button disabled={!sel || busy} onClick={() => take(0)} style={pb}>{busy ? '⏳' : 'Als Bild 1 nehmen'}</button>
+            <button disabled={!sel || busy} onClick={() => take(1)} style={pb}>{busy ? '⏳' : 'Als Bild 2 nehmen'}</button>
+          </div>
+        </div>
+      </div>}
+    </>
+  )
+}
+
+function KAbgleichAlt({ req, f, selects }) {
+  const [open, setOpen] = useState(false)
   const rows = []
   // Breite: Kunde gibt nur die Breite an, ±2 cm zählt als gleich
   const kw = parseFloat(String(req.width).replace(',', '.')), tw = parseFloat(String(f.w).replace(',', '.'))
@@ -1951,6 +2078,7 @@ function CreatePage(p) {
       <div className="np-grid">
         <div className="np-left">
           <NPImages imgSrcs={imgSrcs} setImgSrcs={setImgSrcs} checkoutImg={checkoutImg} setCheckoutImg={setCheckoutImg} />
+          <TncPicker key={formKey} f={f} setImgSrcs={setImgSrcs} />
           <div className="np-card np-only-d">
             <div style={cLbl}>So sieht es der Kunde</div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px dashed var(--border)', fontSize: 14 }}><span style={{ color: 'var(--text-muted)' }}>Listenpreis</span><s style={{ color: 'var(--text-faint)' }}>{prices.rrp > 0 ? npEur(prices.rrp) : '–'}</s></div>
@@ -2458,6 +2586,7 @@ h1{font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.02em;margin-b
       const cur = d.current?.w ? d.current : d.min; if (cur?.w) fRef.current.w = String(cur.w)
       if (cur?.h) fRef.current.h = String(cur.h)
       if (d.colors) fRef.current.color = d.colors
+      fRef.current.tncImages = d.images || []; fRef.current.tncCur = [d.realistic_image, d.design_image]
       if (d.backplate) updSelect('backplate', d.backplate)
       if (d.usage) updSelect('usage', d.usage)
       const first = rows.find(r => r.w === cur?.w) || rows[0]
