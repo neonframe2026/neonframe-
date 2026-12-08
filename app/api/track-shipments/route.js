@@ -1,9 +1,9 @@
 import { createClient } from '@supabase/supabase-js'
-import { removeOfferShopify } from '../../../lib/shopify-admin'
+import { removeOfferShopify, fulfillShopifyOrder } from '../../../lib/shopify-admin'
 import { expireAll } from '../../../lib/discount'
 import { syncTnc } from '../../../lib/tnc-status'
 import { sendPush } from '../../../lib/push'
-import { buildShippedEmail, buildTodayEmail, sendMail, SUBJECT_SHIPPED, SUBJECT_TODAY } from '../../../lib/shipping-emails'
+import { buildShippedEmail, buildTodayEmail, sendMail, SUBJECT_SHIPPED, SUBJECT_TODAY, trackingLink } from '../../../lib/shipping-emails'
 
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'
@@ -59,8 +59,29 @@ export async function GET(request) {
   // ---- TNC-Stand übernehmen: In Produktion, Versendet (Sendungsnummer), Zugestellt ----
   let tnc = []
   try { tnc = await syncTnc(supabase) } catch (e) { tnc = ['Fehler: ' + e.message] }
+
+  // ---- Shopify: Sendungsnummer eintragen, sobald „Versendet“ (ohne Shopify-Mail, für PayPal-Verkäuferschutz) ----
+  const shopify = []
+  try {
+    const { data: todo } = await supabase.from('offers').select('*').in('status', ['shipped', 'delivered'])
+      .not('shopify_order_id', 'is', null).not('tracking_number', 'is', null).is('shopify_fulfilled_at', null).limit(8)
+    for (const o of todo || []) {
+      try {
+        const r = await fulfillShopifyOrder({ orderId: o.shopify_order_id, trackingNumber: o.tracking_number, trackingCompany: o.tracking_company || 'DHL', trackingUrl: trackingLink(o) })
+        await supabase.from('offers').update({ shopify_fulfilled_at: new Date().toISOString(), shopify_fulfill_error: null }).eq('id', o.id)
+        shopify.push({ id: o.id, ok: r.skipped || 'eingetragen' })
+      } catch (e) {
+        // Push nur einmal pro neuem Fehler
+        if (o.shopify_fulfill_error !== e.message) {
+          await supabase.from('offers').update({ shopify_fulfill_error: e.message }).eq('id', o.id)
+          await sendPush({ title: 'Shopify: Sendungsnummer fehlt', body: `#${o.custom_id || o.id.slice(0, 8)} ${o.project || ''}: ${e.message}`, tag: 'sf-' + o.id }).catch(() => {})
+        }
+        shopify.push({ id: o.id, error: e.message })
+      }
+    }
+  } catch (e) { shopify.push('Fehler: ' + e.message) }
     // Schneller Lauf alle 10 Min. (&nur=tnc): nur TNC, kein DHL
-  if (searchParams.get('nur') === 'tnc') return Response.json({ success: true, tnc })
+  if (searchParams.get('nur') === 'tnc') return Response.json({ success: true, tnc, shopify })
   // Nur tagsüber prüfen (spart DHL-Abfragen)
   const hour = Number(new Intl.DateTimeFormat('de-DE', { hour: 'numeric', hour12: false, timeZone: 'Europe/Berlin' }).format(new Date()))
   if (hour < 5 || hour > 21) return Response.json({ skipped: 'Nachtruhe', cleaned })
@@ -119,5 +140,5 @@ export async function GET(request) {
     await new Promise(res => setTimeout(res, 5500)) // DHL erlaubt max. 1 Abfrage pro 5 Sek.
   }
 
-    return Response.json({ checked: results.length, results, cleaned, expired, tnc })
+    return Response.json({ checked: results.length, results, cleaned, expired, tnc, shopify })
 }
