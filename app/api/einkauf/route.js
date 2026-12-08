@@ -116,6 +116,13 @@ export async function GET(req) {
     }
     await user(req)
     const db = sb()
+    // Abgleich bei „Angebot erstellen“: Kundenanfrage zur TNC-Nummer
+    const tncNr = url.searchParams.get('tnc')
+    if (tncNr) {
+      const { data: rows } = await db.from('einkauf').select('*').eq('tnc_id', tncNr).order('created_at', { ascending: false }).limit(1)
+      const r = rows?.[0]
+      return Response.json({ req: r ? { ...view(r), sentColors: r.data?.sentBody?.selectedColors || '' } : null })
+    }
     const [{ data: open }, { data: sent }, conn] = await Promise.all([
       db.from('einkauf').select('*').eq('status', 'open').order('created_at', { ascending: false }).limit(30),
       db.from('einkauf').select('*').eq('status', 'sent').order('sent_at', { ascending: false }).limit(5),
