@@ -1897,9 +1897,9 @@ function KZoom({ src, onClose }) {
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 10001, background: 'rgba(0,0,0,.92)', overflow: 'auto' }} onWheel={e => { e.preventDefault?.(); zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15) }}>
       <div style={{ minWidth: '100%', minHeight: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 70, boxSizing: 'border-box' }}>
-        <img src={src} alt="" onClick={e => e.stopPropagation()} style={{ width: 'auto', maxWidth: 'none', transform: `scale(${z})`, transformOrigin: 'center', transition: 'transform .12s', background: '#fff1', borderRadius: 6 }} />
+        <img src={src} alt="" onClick={e => e.stopPropagation()} style={{ maxWidth: '88vw', maxHeight: '78vh', transform: `scale(${z})`, transformOrigin: 'center', transition: 'transform .12s', background: '#fff1', borderRadius: 6 }} />
       </div>
-      <div onClick={e => e.stopPropagation()} style={{ position: 'fixed', top: 14, right: 14, display: 'flex', gap: 8, alignItems: 'center' }}>
+      <div onClick={e => e.stopPropagation()} style={{ position: 'fixed', top: 20, right: 44, display: 'flex', gap: 8, alignItems: 'center' }}>
         <button style={b} onClick={() => zoom(1 / 1.25)}>−</button>
         <button style={{ ...b, fontSize: 13 }} onClick={() => setZ(1)}>{Math.round(z * 100)}%</button>
         <button style={b} onClick={() => zoom(1.25)}>+</button>
