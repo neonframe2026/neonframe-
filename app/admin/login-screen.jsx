@@ -84,7 +84,6 @@ export default function AdminLogin({ onAuthed }) {
       <style>{css}</style>
       <div className="card">
         <div className="hd">
-          <img src="/icon-192.png" alt="NeonFrame" />
           <div>
             <h1>Neon<b>Frame</b> Zentrale</h1>
             <div className="sub">{mode === 'recover' ? (/type=invite/.test(INIT_HASH) ? 'Willkommen! Lege dein Passwort fest' : 'Neues Passwort festlegen') : mode === 'forgot' || mode === 'sent' ? 'Passwort zurücksetzen' : 'Willkommen zurück. Melde dich an.'}</div>
