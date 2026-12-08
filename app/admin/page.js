@@ -10,7 +10,7 @@ import DavidPage from './david-page'
 import ContentPage from './content-page'
 import AdsPage from './ads-page'
 import WissenPage from './wissen-page'
-import { authSignOut } from '../../lib/admin-auth'
+import { authSignOut, authClient } from '../../lib/admin-auth'
 
 const STATUS_OPTIONS = [
   { value: 'offer_sent',      label: 'Angebot erhalten',    color: '#22d3ee', bg: '#ecfeff', border: '#a5f3fc' },
@@ -745,68 +745,89 @@ function HomeBtn({ c }) {
     : <button className="nf-b" onClick={c.onClick} style={s}>{c.btn}</button>
 }
 
-function HomePage({ offers, setTab, theme, toggleTheme, onLogout }) {
-  if (typeof document !== 'undefined' && !document.getElementById('nf-home-grid-css')) {
-    const st = document.createElement('style'); st.id = 'nf-home-grid-css'
-    st.textContent = '.nf-home-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:820px){.nf-home-grid{grid-template-columns:1fr;gap:16px}}'
-    document.head.appendChild(st)
-  }
-    const n = offers.filter(mIsRed).length
-  const card = { background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 18, padding: 32, display: 'flex', flexDirection: 'column', gap: 12, boxSizing: 'border-box' }
-  const redPill = { background: '#dc2626', color: '#fff', borderRadius: 20, fontSize: 12, fontWeight: 800, padding: '3px 9px' }
+function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogout }) {
+  // Name des eingeloggten Benutzers für die Begrüßung
+  const [name, setName] = useState('')
+  useEffect(() => {
+    authClient()?.auth.getUser().then(({ data }) => {
+      const u = data?.user; if (!u) return
+      setName(String(u.user_metadata?.name || u.app_metadata?.name || '').trim().split(' ')[0])
+    }).catch(() => {})
+  }, [])
+  const due = offers.filter(mIsRed).length
+  const prod = offers.filter(o => o.status === 'in_production').length
+  const ship = offers.filter(o => o.status === 'shipped').length
+  const h = new Date().getHours()
+  const hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend'
+  const today = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
+  const goManage = (st) => { setManageStatus(st || ''); setTab('manage') }
 
-  const main = [
-    { icon: '✏️', title: 'Neues Angebot', text: 'Angebot inkl. Vorschau, Angebotsseite und Kunden-E-Mail erstellen – PDF hochladen, Preis setzen, fertig.', btn: '＋ Angebot erstellen', primary: true, dark: true, onClick: () => setTab('create') },
-    { icon: '📋', title: 'Meine Angebote', text: 'Alle Angebote im Überblick – Status ändern, bearbeiten, Links kopieren.', btn: '⚡ Zu meinen Angeboten', onClick: () => setTab('manage') },
-  ]
-  const small = [
-    { icon: '↩️', title: 'Nachfassen', badge: n, text: n ? `${n} ${n === 1 ? 'Angebot wartet' : 'Angebote warten'} auf eine Erinnerung, einen Rabatt oder eine Bewertungsanfrage.` : 'Alles erledigt – aktuell keine Erinnerungen fällig.', btn: '↩ Erinnerungen senden', onClick: () => setTab('manage') },
-    { icon: '🧪', title: 'Testmodus', badge: NF_TEST_MODE ? 'AN' : null, text: NF_TEST_MODE ? 'Alle Mails sind jederzeit manuell sendbar, Zeitsperren sind aus.' : 'Aus – alle Zeitsperren und Regeln gelten normal.', btn: NF_TEST_MODE ? '⏹ Testmodus ausschalten' : '▶ Testmodus einschalten', onClick: () => { try { localStorage.setItem('nf_test_mode', NF_TEST_MODE ? '0' : '1') } catch {} ; window.location.reload() } },
-  ]
+  const stat = (icon, label, n, c, st) => (
+    <button className="nf-h" onClick={() => goManage(st)} title={`Alle Angebote mit Status „${label}“`} style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 14, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', fontFamily: 'inherit', color: 'var(--text)', textAlign: 'left', width: '100%' }}>
+      <span style={{ width: 38, height: 38, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, background: c + '22', border: `1px solid ${c}55`, flexShrink: 0 }}>{icon}</span>
+      <span style={{ flex: 1 }}><span style={{ display: 'block', color: 'var(--text-muted)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '.05em' }}>{label}</span><b style={{ fontSize: 22 }}>{n}</b></span>
+      <span style={{ color: c, fontSize: 18 }}>→</span>
+    </button>
+  )
+  const row = (icon, title, sub, c, onClick) => (
+    <button className="nf-h" onClick={onClick} style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 16, padding: 18, display: 'flex', alignItems: 'center', gap: 14, cursor: 'pointer', fontFamily: 'inherit', color: 'var(--text)', textAlign: 'left', width: '100%' }}>
+      <span style={{ width: 46, height: 46, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, background: c + '22', border: `1px solid ${c}55`, flexShrink: 0 }}>{icon}</span>
+      <span style={{ flex: 1 }}><b style={{ display: 'block', fontSize: 17 }}>{title}</b><span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>{sub}</span></span>
+      <span style={{ color: c, fontSize: 20 }}>→</span>
+    </button>
+  )
+  const btn = { display: 'block', width: '100%', border: 'none', borderRadius: 10, padding: 14, fontWeight: 800, fontSize: 14.5, cursor: 'pointer', fontFamily: 'inherit', color: '#fff' }
+
+  const zentrale = (
+    <div style={{ borderRadius: 20, padding: 28, background: 'linear-gradient(150deg,#050a17,#0f2a5c 60%,#1b1550)', border: '1px solid #1c3058', color: '#e8f1ff', display: 'flex', flexDirection: 'column', gap: 10, boxSizing: 'border-box', height: '100%' }}>
+      <div style={{ fontSize: 40 }}>🏢</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <b style={{ fontSize: 28 }}>KI-Zentrale</b>
+        {due > 0 && <span title="Angebote, die auf Erinnerung, Rabatt oder Bewertung warten" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: '#f5c2421f', border: '1px solid #f5c24266', color: '#ffd666', fontWeight: 800, fontSize: 13, padding: '5px 11px', borderRadius: 99 }}><i style={{ width: 8, height: 8, borderRadius: '50%', background: '#f5c242', display: 'inline-block', animation: 'nfGold 1.4s infinite' }} />{due} fällig</span>}
+      </div>
+      <div style={{ color: '#86a0c9', fontSize: 14 }}>Dein 3D-Büro mit allen Abteilungen und KI-Agenten.</div>
+      <div className="nf-h2" style={{ margin: '8px 0' }}>
+        {stat('🏭', 'In Produktion', prod, '#f59e0b', 'in_production')}
+        {stat('🚚', 'Unterwegs', ship, '#22c55e', 'shipped')}
+      </div>
+      <button className="nf-h" onClick={() => setTab('zentrale')} style={{ ...btn, marginTop: 'auto', background: 'linear-gradient(90deg,#3a7bff,#6d4dff)' }}>Zentrale öffnen →</button>
+    </div>
+  )
+  const actions = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ borderRadius: 16, padding: 20, background: 'radial-gradient(ellipse at 15% 0%,#0e4a5e 0%,#0a0a0a 70%)', border: `1px solid ${NEON}66`, color: '#fff' }}>
+        <b style={{ fontSize: 19 }}>✏️ Neues Angebot</b>
+        <div style={{ color: '#9ca3af', fontSize: 13, margin: '4px 0 12px' }}>TNC-Link einfügen, Preis prüfen, fertig.</div>
+        <button className="nf-h" onClick={() => setTab('create')} style={{ ...btn, background: 'linear-gradient(90deg,#1fb6e0,#1f6bff)' }}>＋ Angebot erstellen</button>
+      </div>
+      {row('📋', 'Meine Angebote', `${offers.length} Angebote`, '#3aa0ff', () => goManage(''))}
+      {row('⚙️', 'Einstellungen', 'Preise, Black Week, Nutzer, TNC', '#9ca3af', () => setTab('settings'))}
+    </div>
+  )
 
   return (
     <>
-      <HomeCSS />
-      <div style={{ background: '#0a0a0a', height: 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px' }}>
-        <img src={NF_LOGO} alt="NeonFrame" style={{ height: 52, display: 'block' }} />
+      <style>{`
+        .nf-h{transition:transform .15s,filter .15s,border-color .15s}
+        .nf-h:hover{transform:translateY(-2px);filter:brightness(1.06)}
+        .nf-h:active{transform:scale(.97)}
+        @keyframes nfGold{0%{box-shadow:0 0 0 0 #f5c24299}100%{box-shadow:0 0 0 8px #f5c24200}}
+        .nf-hgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:stretch}
+        .nf-h2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        @media(max-width:820px){.nf-hgrid{grid-template-columns:1fr}.nf-hgrid>:first-child{order:2}}
+        @media(max-width:420px){.nf-h2{grid-template-columns:1fr}}
+      `}</style>
+      <div style={{ background: '#0a0a0a', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: '1px solid #1f2937' }}>
+        <b style={{ fontSize: 20, color: '#fff' }}>Neon<span style={{ color: '#3aa0ff' }}>Frame</span></b>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <button className="nf-logout" onClick={onLogout} style={{ background: 'transparent', border: '1px solid #2b2e36', color: '#9ca3af', borderRadius: 8, padding: '8px 14px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>Abmelden</button>
         </div>
       </div>
-
-      <div
-        onClick={() => n && setTab('manage')}
-        style={{ background: n ? 'linear-gradient(90deg,#7f1d1d,#b91c1c)' : 'linear-gradient(90deg,#14532d,#16a34a)', padding: '13px 24px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, color: '#fff', fontSize: 14, fontWeight: 700, cursor: n ? 'pointer' : 'default' }}
-      >
-        <span style={{ width: 9, height: 9, borderRadius: '50%', background: '#fff', animation: n ? 'nfPulse 1.4s infinite' : 'none' }} />
-        {n
-          ? <>{n} {n === 1 ? 'Angebot wartet' : 'Angebote warten'} auf dich <span style={{ textDecoration: 'underline' }}>Jetzt nachfassen →</span></>
-          : 'Alles erledigt – keine offenen Erinnerungen ✓'}
-      </div>
-
-      <div style={{ maxWidth: 1320, margin: '0 auto', padding: '48px 32px 64px' }}>
-        <h1 style={{ fontSize: 38, fontWeight: 800, margin: '0 0 32px' }}>Willkommen 👋</h1>
-        <div onClick={() => setTab('zentrale')} style={{ cursor: 'pointer', marginBottom: 24, borderRadius: 18, padding: '28px 32px', background: 'linear-gradient(120deg,#050a17,#0f2a5c)', border: '1px solid #1c3058', color: '#e8f1ff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-          <div>
-            <div style={{ fontSize: 24, fontWeight: 800 }}>🏢 KI-Zentrale</div>
-            <div style={{ fontSize: 14, color: '#86a0c9', marginTop: 6 }}>Dein 3D-Büro mit allen Abteilungen und KI-Agenten.</div>
-          </div>
-          <span style={{ background: '#60c8f0', color: '#04101f', borderRadius: 10, padding: '12px 20px', fontWeight: 800, fontSize: 14 }}>Zentrale öffnen →</span>
-        </div>
-
-        {/* 4 gleich große Kacheln (2×2, auf dem Handy untereinander) */}
-        <div className="nf-home-grid">
-          {[...main, ...small].map(c => (
-            <div key={c.title} style={{ ...card, minHeight: 300, padding: 36, background: c.dark ? 'radial-gradient(ellipse at 20% 0%,#0e3a4a 0%,#0a0a0a 70%)' : 'var(--panel)', color: c.dark ? '#fff' : 'var(--text)', borderColor: c.dark ? NEON + '66' : 'var(--border)', position: 'relative' }}>
-              {(c.badge > 0 || typeof c.badge === 'string') && <span style={{ ...redPill, position: 'absolute', top: 20, right: 20 }}>{c.badge}</span>}
-              <div style={{ fontSize: 40 }}>{c.icon}</div>
-              <h3 style={{ margin: '6px 0 0', fontSize: 28, fontWeight: 800 }}>{c.title}</h3>
-              <p style={{ margin: '0 0 20px', fontSize: 15, lineHeight: 1.6, color: c.dark ? '#9ca3af' : 'var(--text-muted)', maxWidth: 460 }}>{c.text}</p>
-              <HomeBtn c={c} />
-            </div>
-          ))}
-        </div>
+      <div style={{ maxWidth: 1080, margin: '0 auto', padding: '32px 20px 60px' }}>
+        <h1 style={{ fontSize: 30, fontWeight: 800, margin: 0 }}>{hi}{name ? `, ${name}` : ''} 👋</h1>
+        <div style={{ color: 'var(--text-muted)', margin: '4px 0 22px' }}>{today}</div>
+        <div className="nf-hgrid">{zentrale}{actions}</div>
       </div>
     </>
   )
@@ -1438,9 +1459,9 @@ function MDetail({ o, onEdit, onContact, onReview, onDiscount, onDiscReminder, o
   )
 }
 
-function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTheme, onLogout, updateStatus, toggleOffer, deleteOffer, initialSel }) {
+function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTheme, onLogout, updateStatus, toggleOffer, deleteOffer, initialSel, initialStatus }) {
   const [q, setQ] = useState('')
-  const [st, setSt] = useState('')
+  const [st, setSt] = useState(initialStatus || '')
   const [sel, setSel] = useState(initialSel || null)
   const [editing, setEditing] = useState(null)
   const [open, setOpen] = useState(!!initialSel)
@@ -2284,7 +2305,10 @@ export default function AdminPage() {
   useEffect(() => { if (authed) wasAuthed.current = true; else if (wasAuthed.current) authSignOut() }, [authed])
   const [pw, setPw] = useState('')
   const [pwErr, setPwErr] = useState(false)
-  const [tab, setTab] = useState('zentrale')
+  const [tab, setTab] = useState('home')
+  // Woher kam man in die Einstellungen? (Startseite oder Zentrale) -> Zurück führt dorthin
+  const prevTab = useRef('home')
+  useEffect(() => { if (tab === 'home' || tab === 'zentrale') prevTab.current = tab }, [tab])
   const [updateId, setUpdateId] = useState('')
   const [manageSel, setManageSel] = useState(null)
   const [previewTab, setPreviewTab] = useState('angebot')
@@ -2827,7 +2851,7 @@ useEffect(() => { if (authed) loadOffers() }, [authed, tab])
 
   useEffect(() => {
     const titles = {
-      home: 'Zentrale - NeonFrame',
+      home: 'Admin - NeonFrame',
       zentrale: 'Zentrale - NeonFrame',
       create: 'Neues Angebot erstellen - NeonFrame',
       manage: 'Angebote verwalten - NeonFrame',
@@ -2874,13 +2898,13 @@ if (tab === 'tncupdate') return (
             <TncUpdatePage2 id={updateId} onBack={() => setTab('home')} CheckoutImageField={CheckoutImageField} uploadCheckoutImage={uploadCheckoutImage} />
     </div>
   )
-if (tab === 'settings') return <SettingsPage onBack={() => setTab('zentrale')} />
+if (tab === 'settings') return <SettingsPage onBack={() => setTab(prevTab.current)} />
 if (tab === 'stats') return <StatsPage onBack={() => setTab('zentrale')} />
 if (tab === 'bericht') return <DavidPage onBack={() => setTab('zentrale')} />
 if (tab === 'content') return <ContentPage onBack={() => setTab('zentrale')} />
 if (tab === 'ads') return <AdsPage onBack={() => setTab('zentrale')} />
 if (tab === 'wissen') return <WissenPage onBack={() => setTab('zentrale')} />
-if (tab === 'zentrale' || tab === 'home') return (
+if (tab === 'zentrale') return (
         <ZentraleFrame offers={offers} setTab={setTab} onRefresh={loadOffers} onLogout={() => setAuthed(false)} mIsRed={mIsRed} mStatus={mStatus} mId={mId} mBought={mBought}
       onOpenOffer={(t, pre) => { setTab('create'); setTncLink(t); handleTNC(t, pre) }}
       onOpenUpdate={(u) => { setUpdateId(u); setTab('tncupdate') }} />
@@ -2888,7 +2912,7 @@ if (tab === 'zentrale' || tab === 'home') return (
 if (tab === 'home') return (
     <div className="nf-admin" data-theme={theme} style={{position:'fixed',inset:0,overflowY:'auto',background:'var(--bg)',color:'var(--text)',fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif'}}>
       <ThemeVars />
-      <HomePage offers={offers} setTab={setTab} theme={theme} toggleTheme={toggleTheme} onLogout={() => setAuthed(false)} />
+      <HomePage offers={offers} setTab={setTab} setManageStatus={setManageStatus} theme={theme} toggleTheme={toggleTheme} onLogout={() => setAuthed(false)} />
     </div>
   )
 
@@ -2905,6 +2929,7 @@ if (tab === 'manage') return (
       toggleOffer={toggleOffer}
       deleteOffer={deleteOffer}
       initialSel={manageSel}
+      initialStatus={manageStatus}
     />
   )
 
