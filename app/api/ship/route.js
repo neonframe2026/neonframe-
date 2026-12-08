@@ -39,6 +39,7 @@ export async function POST(req) {
       try {
         const r = await fulfillShopifyOrder({ orderId: o.shopify_order_id, trackingNumber: tn, trackingCompany: update.tracking_company, trackingUrl: trackingLink({ ...o, ...update }) })
         shopify = r.skipped || 'In Shopify als ausgeführt markiert'
+        await supabase.from('offers').update({ shopify_fulfilled_at: new Date().toISOString(), shopify_fulfill_error: null }).eq('id', o.id)
       } catch (e) { shopify = 'Shopify-Fehler: ' + e.message }
     }
 
