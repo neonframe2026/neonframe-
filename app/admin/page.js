@@ -1960,16 +1960,16 @@ function CreatePage(p) {
         </div>
 
         <div key={formKey} style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-          {kReq && <KAbgleich req={kReq} f={f} selects={selects} />}
-
           <div className="np-card">
-            <div className="np-ttl"><span className="np-num">2</span>Kunde</div>
+            <div className="np-ttl"><span className="np-num">1</span>TNC-Angebot</div>
             <div style={{ display: 'flex', gap: 10 }}>
               <input className="nf-cin" style={{ ...cIn, flex: 1, minWidth: 0 }} value={tncLink} onChange={e => setTncLink(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') handleTNC() }} placeholder="TNC-Nummer oder Link aus Kenzos Mail" />
               <button className="nf-cb" onClick={() => handleTNC()} disabled={loading} style={{ background: C_NEON, border: 'none', color: '#04101f', borderRadius: 12, padding: '0 18px', fontSize: 14, fontWeight: 800, cursor: loading ? 'wait' : 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', opacity: loading ? .7 : 1 }}>{loading ? '⏳ Lädt …' : '⚡ Laden'}</button>
             </div>
             {parseStatus && <div style={{ fontSize: 12.5, marginTop: 10, color: parseStatus.type === 'ok' ? '#22c55e' : parseStatus.type === 'err' ? '#ef4444' : '#f59e0b' }}>{parseStatus.type === 'ok' ? '✓ ' : ''}{parseStatus.msg}</div>}
           </div>
+
+          {kReq && <KAbgleich req={kReq} f={f} selects={selects} />}
 
           <div className="np-card">
             <div className="np-ttl"><span className="np-num">2</span>Kunde</div>
