@@ -402,6 +402,8 @@ function EditModal({ offer, onClose, onSaved }) {
     size_warning_text: offer.size_warning_text || 'Für dieses Design benötigen wir leider eine Mindestgröße von 120 x 25 CM, da sonst Details und Lesbarkeit darunter leiden würden. Kleiner gewünscht? Kontaktiere uns - wir können dein Design eventuell vereinfachen.',
   })
   const [saving, setSaving] = useState(false)
+  const [ask, setAsk] = useState(false) // Fenster „Änderungen speichern“
+  const [notifyMail, setNotifyMail] = useState(false) // Kunde per Mail informieren (standardmäßig aus)
   const [checkoutImg, setCheckoutImg] = useState(offer.checkout_image || null)
   const [imgSrcs, setImgSrcs] = useState([
     offer.preview_image || null,
@@ -453,6 +455,13 @@ function EditModal({ offer, onClose, onSaved }) {
         size_options: cleanSizeRows(form.size_options),
         preview_image: uploadedImgs[0], preview_image_2: uploadedImgs[1], preview_image_3: uploadedImgs[2],
       }
+      // Angebot mit Varianten: Änderungen gehören zur Variante 2 (neueste)
+      const nv = offer.neon_variants
+      if (nv?.versions?.length && nv.v2 != null) {
+        const versions = nv.versions.map(v => ({ ...v }))
+        versions[nv.v2] = { ...versions[nv.v2], images: [uploadedImgs[0], uploadedImgs[1]].filter(Boolean), colors: form.colors, backplate: form.backplate, usage: form.usage }
+        payload.neon_variants = { ...nv, versions }
+      }
       const res = await fetch(`/api/offers?id=${offer.id}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
       })
@@ -493,9 +502,26 @@ function EditModal({ offer, onClose, onSaved }) {
         if (d.error) alert('Produktions-Mail Fehler: ' + d.error)
         else alert(NF_TEST_MODE ? '✅ Produktions-Mail sofort gesendet (Testmodus)' : '✅ Produktions-Mail wird in 15 Minuten gesendet')
       }
+      // Kunde per Mail informieren (nur wenn im Fenster angehakt)
+      if (notifyMail) {
+        const r = await fetch('/api/offer-update-mail', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ offerId: offer.id }) })
+        const d = await r.json()
+        alert(d.error ? 'Mail Fehler: ' + d.error : `✅ Mail „Dein Angebot wurde aktualisiert“ an ${form.customer_email} gesendet`)
+      }
       onSaved()
     } catch (err) { alert('Fehler: ' + err.message) }
     setSaving(false)
+  }
+
+  // Mail ansehen: so wie sie mit den aktuellen Werten aus dem Formular rausgehen würde
+  async function previewMail() {
+    const w = window.open('', '_blank')
+    try {
+      const override = { project: form.project, width: form.width, height: form.height, colors: form.colors, usage: form.usage, final_price: prices.total, customer_email: form.customer_email, ...(imgSrcs[0] && !imgSrcs[0].startsWith('data') ? { preview_image: imgSrcs[0] } : {}) }
+      const d = await (await fetch('/api/offer-update-mail', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ offerId: offer.id, preview: true, override }) })).json()
+      if (d.error) throw new Error(d.error)
+      w.document.open(); w.document.write(d.html); w.document.close(); w.document.title = d.subject
+    } catch (e) { w && w.close(); alert('Vorschau Fehler: ' + e.message) }
   }
 
   const inp = { background: 'var(--input-bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '9px 12px', color: 'var(--text)', fontSize: 13, fontFamily: 'inherit', outline: 'none', width: '100%' }
@@ -654,10 +680,31 @@ function EditModal({ offer, onClose, onSaved }) {
 
         <div style={{ padding: '16px 24px', borderTop: '1px solid var(--border)', display: 'flex', gap: 10, flexShrink: 0 }}>
           <button onClick={onClose} style={{ flex: 1, background: 'transparent', border: '1px solid var(--border)', color: 'var(--text)', borderRadius: 10, padding: 12, fontWeight: 500, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' }}>Abbrechen</button>
-          <button onClick={save} disabled={saving} style={{ flex: 2, background: '#16a34a', color: '#fff', border: 'none', borderRadius: 10, padding: 12, fontWeight: 700, fontSize: 14, cursor: saving ? 'not-allowed' : 'pointer', fontFamily: 'inherit', opacity: saving ? 0.6 : 1 }}>
+          <button onClick={() => { setNotifyMail(false); setAsk(true) }} disabled={saving} style={{ flex: 2, background: '#16a34a', color: '#fff', border: 'none', borderRadius: 10, padding: 12, fontWeight: 700, fontSize: 14, cursor: saving ? 'not-allowed' : 'pointer', fontFamily: 'inherit', opacity: saving ? 0.6 : 1 }}>
             {saving ? 'Wird gespeichert...' : '✓ Änderungen speichern'}
           </button>
         </div>
+        {ask && (
+          <div onClick={() => !saving && setAsk(false)} style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0,0,0,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+            <div onClick={e => e.stopPropagation()} style={{ background: 'var(--panel)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 16, padding: 22, width: '100%', maxWidth: 460, boxSizing: 'border-box', boxShadow: '0 20px 60px rgba(0,0,0,.35)' }}>
+              <div style={{ fontSize: 18, fontWeight: 800, marginBottom: 4 }}>Änderungen speichern</div>
+              <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>#{offer.custom_id || offer.id.slice(0, 8)}{form.project ? ` · ${form.project}` : ''}</div>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 12, border: '1px solid var(--border)', borderRadius: 12, padding: 14, margin: '16px 0', background: 'var(--bg-alt)', cursor: form.customer_email ? 'pointer' : 'not-allowed', opacity: form.customer_email ? 1 : .6 }}>
+                <input type="checkbox" checked={notifyMail} disabled={!form.customer_email} onChange={e => setNotifyMail(e.target.checked)} style={{ width: 20, height: 20, marginTop: 1, accentColor: '#16a34a', flexShrink: 0 }} />
+                <span>
+                  <b style={{ fontSize: 14 }}>Kunde per Mail informieren</b>
+                  <span style={{ display: 'block', fontSize: 12.5, color: 'var(--text-muted)', marginTop: 3 }}>
+                    {form.customer_email ? <>„Dein Angebot wurde aktualisiert“ an {form.customer_email} · <u onClick={e => { e.preventDefault(); previewMail() }} style={{ cursor: 'pointer', color: '#0ea5e9' }}>Mail ansehen</u></> : 'Keine E-Mail-Adresse hinterlegt'}
+                  </span>
+                </span>
+              </label>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button onClick={() => setAsk(false)} disabled={saving} style={{ flex: 1, background: 'transparent', border: '1px solid var(--border)', color: 'var(--text)', borderRadius: 10, padding: 12, fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' }}>Abbrechen</button>
+                <button onClick={async () => { await save(); setAsk(false) }} disabled={saving} style={{ flex: 1, background: '#16a34a', color: '#fff', border: 'none', borderRadius: 10, padding: 12, fontWeight: 800, fontSize: 14, cursor: saving ? 'wait' : 'pointer', fontFamily: 'inherit', opacity: saving ? .6 : 1 }}>{saving ? 'Wird gespeichert...' : '✓ Speichern'}</button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
