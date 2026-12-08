@@ -1830,6 +1830,53 @@ function NPPublishModal({ info, onClose, onPublish, onNew, onOpen }) {
   )
 }
 
+// Abgleich Kundenanfrage ↔ TNC (nur bei „Angebot erstellen“)
+const kNorm = (s) => String(s || '').trim().toLowerCase().replace(/^cold white$/, 'white')
+const kCols = (s) => [...new Set(String(s || '').split(',').map(x => x.trim()).filter(Boolean))]
+const kPlate = (v) => !String(v || '').trim() ? '' : /ohne/i.test(v) ? 'Ohne' : /quadrat|recht/i.test(v) ? 'Quadratisch' : 'Ausgeschnitten'
+const kPlateCol = (v) => !String(v || '').trim() ? '' : /schwarz|black/i.test(v) ? 'Schwarz' : /wei(ß|ss)|white/i.test(v) ? 'Weiß' : /transp|klar|clear/i.test(v) ? 'Transparent' : String(v).trim()
+const kUse = (v) => !String(v || '').trim() ? '' : /au(ß|ss)en|draussen|ip65/i.test(v) ? 'Außen IP65' : 'Innen'
+function KAbgleich({ req, f, selects }) {
+  const [open, setOpen] = useState(false)
+  const rows = []
+  // Breite: Kunde gibt nur die Breite an, ±2 cm zählt als gleich
+  const kw = parseFloat(String(req.width).replace(',', '.')), tw = parseFloat(String(f.w).replace(',', '.'))
+  if (req.width) rows.push({ k: 'Breite', a: kw ? `${kw} cm` : req.width, b: tw ? `${tw}${f.h ? ' × ' + f.h : ''} cm` : '–', ok: !kw || (tw && Math.abs(kw - tw) <= 2), short: kw ? `Kunde ${kw} cm, TNC ${tw || '–'} cm` : '' })
+  // Farben: Kundenwunsch, bei Logos die Farben, die an TNC gesendet wurden (Anna)
+  const kc = kCols(req.customerColors || req.sentColors || (req.suggest || []).join(', ')), tc = kCols(f.color)
+  if (kc.length) {
+    const kn = kc.map(kNorm), tn = tc.map(kNorm)
+    const add = tc.filter(c => !kn.includes(kNorm(c))), miss = kc.filter(c => !tn.includes(kNorm(c)))
+    rows.push({ k: req.customerColors ? 'Farben' : 'Farben (Anna)', a: kc.join(', '), b: tc.length ? tc.map(c => add.includes(c) ? <b key={c} style={{ color: '#f59e0b' }}>{c} (neu)</b> : c).reduce((x, y) => [x, ', ', y]) : '–', ok: !add.length && !miss.length, short: [add.length ? '+ ' + add.join(', ') : '', miss.length ? 'fehlt: ' + miss.join(', ') : ''].filter(Boolean).join(' · ') })
+  }
+  const one = (k, a, b) => { if (a) rows.push({ k, a, b: b || '–', ok: a === b, short: `Kunde ${a}, TNC ${b || '–'}` }) }
+  one('Rückwand', kPlate(req.backplate), selects.backplate)
+  one('Rückwandfarbe', kPlateCol(req.backplateColor), selects.backplate_color)
+  one('Ausführung', kUse(req.usage), selects.usage)
+  if (!rows.length) return null
+  const bad = rows.filter(r => !r.ok)
+  const good = !bad.length
+  const c = good ? '#22c55e' : '#f59e0b'
+  return (
+    <div style={{ border: `1px solid ${c}66`, background: good ? '#22c55e14' : '#f59e0b17', borderRadius: 14, padding: '12px 14px' }}>
+      <div onClick={() => setOpen(o => !o)} style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+        <span style={{ fontSize: 17, color: c }}>{good ? '✓' : '⚠'}</span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <b style={{ fontSize: 14, color: good ? c : 'var(--text)' }}>{good ? 'Passt zur Kundenanfrage' : `${bad.length} ${bad.length === 1 ? 'Abweichung' : 'Abweichungen'} zur Kundenanfrage`}</b>
+          {!good && <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>{bad.map(r => `${r.k}: ${r.short}`).join(' · ')}</div>}
+        </div>
+        <span style={{ fontSize: 12.5, color: C_NEON, textDecoration: 'underline', whiteSpace: 'nowrap' }}>{open ? 'Zuklappen' : 'Details'}</span>
+      </div>
+      {open && <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 10, fontSize: 13 }}>
+        <thead><tr>{['', 'Kunde', 'TNC', ''].map((h, i) => <th key={i} style={{ textAlign: 'left', fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '.05em', padding: '4px 6px' }}>{h}</th>)}</tr></thead>
+        <tbody>{rows.map(r => <tr key={r.k} style={{ borderTop: '1px solid var(--border)' }}>
+          <td style={{ padding: '7px 6px', color: 'var(--text-muted)' }}>{r.k}</td><td style={{ padding: '7px 6px' }}>{r.a}</td><td style={{ padding: '7px 6px' }}>{r.b}</td>
+          <td style={{ padding: '7px 6px', color: r.ok ? '#22c55e' : '#f59e0b', fontWeight: 800 }}>{r.ok ? '✓' : '⚠'}</td></tr>)}</tbody>
+      </table>}
+    </div>
+  )
+}
+
 function CreatePage(p) {
   const { fRef, formKey, updText, updSelect, selects, toggleColor, imgSrcs, setImgSrcs, checkoutImg, setCheckoutImg,
     tncLink, setTncLink, handleTNC, parseStatus, handlePDF, resetForm, origVk, setOrigVk, endPrice, setEndPrice, mk, markup, bwNew,
@@ -1840,6 +1887,13 @@ function CreatePage(p) {
   const [allColors, setAllColors] = useState(false)
   const [ask, setAsk] = useState(false)
   const f = fRef.current
+  // Kundenanfrage (Einkauf) zur geladenen TNC-Nummer für den Abgleich
+  const [kReq, setKReq] = useState(null)
+  useEffect(() => {
+    const n = String(fRef.current.num || '').trim()
+    setKReq(null); if (!/^\d{6,}$/.test(n)) return
+    fetch('/api/einkauf?tnc=' + n).then(r => r.json()).then(d => setKReq(d?.req || null)).catch(() => {})
+  }, [formKey])
   const vk = npNum(origVk)
   const vat = 1 + (parseFloat(priceInputs.vat) || 19) / 100
   const gain = vk > 0 && prices.total > 0 ? prices.total / vat - vk / 1.35 : null
@@ -1906,8 +1960,10 @@ function CreatePage(p) {
         </div>
 
         <div key={formKey} style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+          {kReq && <KAbgleich req={kReq} f={f} selects={selects} />}
+
           <div className="np-card">
-            <div className="np-ttl"><span className="np-num">1</span>TNC-Angebot</div>
+            <div className="np-ttl"><span className="np-num">2</span>Kunde</div>
             <div style={{ display: 'flex', gap: 10 }}>
               <input className="nf-cin" style={{ ...cIn, flex: 1, minWidth: 0 }} value={tncLink} onChange={e => setTncLink(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') handleTNC() }} placeholder="TNC-Nummer oder Link aus Kenzos Mail" />
               <button className="nf-cb" onClick={() => handleTNC()} disabled={loading} style={{ background: C_NEON, border: 'none', color: '#04101f', borderRadius: 12, padding: '0 18px', fontSize: 14, fontWeight: 800, cursor: loading ? 'wait' : 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', opacity: loading ? .7 : 1 }}>{loading ? '⏳ Lädt …' : '⚡ Laden'}</button>
