@@ -837,6 +837,109 @@ const MAktiv = ({ o }) => o.status === 'unsubscribed'
   : <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 20, ...(o.published ? mTint('#22c55e') : mTint('#6b7280')) }}>{o.published ? 'Aktiv' : 'Inaktiv'}</span>
 const MDateTxt = ({ o, short }) => <span style={{ fontSize: 12, whiteSpace: 'nowrap', color: mIsRed(o) ? '#ef4444' : 'var(--text-faint)', fontWeight: mIsRed(o) ? 700 : 400 }}>📅 {mDate(o.created_at)}, {new Date(o.created_at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}{short ? '' : ' Uhr'}{mIsRed(o) && ` · ${mDays(o.created_at)} Tage`}</span>
 
+// Varianten im Angebot: so wie die Kundin sie sieht + alle Versionen + Checkout-Bild pro Variante
+function MVariants({ o, onReload }) {
+  const [all, setAll] = useState(false)
+  const [co, setCo] = useState(0) // 1 oder 2 = Checkout-Bild dieser Variante bearbeiten
+  const [busy, setBusy] = useState(false)
+  const nv = o.neon_variants
+  if (!nv?.versions?.length || nv.v2 == null) return null
+  const vd = d => d ? new Date(d).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' }) : ''
+  const vt = d => d ? new Date(d).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }) + ' Uhr' : ''
+  const v1 = nv.versions[nv.v1 ?? 0], v2 = nv.versions[nv.v2]
+  const ordered = ['confirmed', 'in_production', 'shipped', 'delivered'].includes(o.status)
+  const sel = o.variant_sel === 1 ? 1 : 2
+  const thumb = v => v?.images?.[1] || v?.images?.[0]
+  const coOf = n => n === 2 ? (o.checkout_image || v2.checkout) : v1.checkout
+  async function call(body) {
+    setBusy(true)
+    try {
+      const j = await (await fetch('/api/offer-variant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ offerId: o.id, ...body }) })).json()
+      if (j.error) throw new Error(j.error)
+      onReload && onReload()
+    } catch (e) { alert('Fehler: ' + e.message) }
+    setBusy(false)
+  }
+  async function saveCo(src) {
+    const slot = co
+    const url = src ? await uploadCheckoutImage(src, o.id) : null
+    if (src && !url) return alert('Checkout-Bild konnte nicht hochgeladen werden')
+    await call({ action: 'checkout', slot, image: url })
+    setCo(0)
+  }
+  const overlay = { position: 'fixed', inset: 0, zIndex: 3000, background: 'rgba(0,0,0,.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }
+  const box = { background: 'var(--panel)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 16, padding: 18, width: '100%', maxWidth: 560, maxHeight: '86vh', overflowY: 'auto', boxSizing: 'border-box' }
+  const row = (v, n) => (
+    <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 12, border: `1.5px solid ${n === 2 ? M_NEON : 'var(--border)'}`, borderRadius: 12, padding: '7px 10px 7px 7px', background: 'var(--bg-alt)' }}>
+      <img src={thumb(v)} alt="" style={{ width: 52, height: 52, borderRadius: 9, objectFit: 'cover', flexShrink: 0, background: '#000' }} />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 800, fontSize: 14, flexWrap: 'wrap' }}>
+          Variante {n}
+          {n === 2 && <span style={{ background: '#1a9bff', color: '#fff', fontSize: 10, fontWeight: 800, padding: '1px 7px', borderRadius: 99 }}>NEU</span>}
+          {ordered && sel === n && <span style={{ fontSize: 11, fontWeight: 800, padding: '1px 8px', borderRadius: 99, ...mTint('#22c55e') }}>✓ gekauft</span>}
+        </div>
+        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{n === 1 ? 'Erste' : 'Neueste'} Version vom {vd(v.at)}</div>
+      </div>
+      <div onClick={() => setCo(n)} title="Checkout-Bild ändern" style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontSize: 11.5, fontWeight: 700, color: M_NEON, flexShrink: 0 }}>
+        {coOf(n) ? <img src={coOf(n)} alt="" style={{ width: 34, height: 34, borderRadius: 7, objectFit: 'cover', border: '1px solid var(--border)' }} /> : <span style={{ width: 34, height: 34, borderRadius: 7, border: '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🛒</span>}
+        <span>Checkout</span>
+      </div>
+    </div>
+  )
+  return (
+    <div style={{ marginTop: 14 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <MLbl style={{ marginBottom: 0 }}>Varianten</MLbl>
+        <MB small onClick={() => setAll(true)}>🕘 Alle Versionen ({nv.versions.length})</MB>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{row(v1, 1)}{row(v2, 2)}</div>
+
+      {all && (
+        <div onClick={() => setAll(false)} style={overlay}>
+          <div onClick={e => e.stopPropagation()} style={box}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <b style={{ fontSize: 16 }}>Alle Versionen ({nv.versions.length})</b>
+              <span onClick={() => setAll(false)} style={{ cursor: 'pointer', color: 'var(--text-muted)', fontSize: 18 }}>✕</span>
+            </div>
+            {nv.versions.map((v, i) => ({ v, i })).reverse().map(({ v, i }) => {
+              const isV1 = i === (nv.v1 ?? 0), isV2 = i === nv.v2
+              return (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 0', borderTop: '1px solid var(--border)' }}>
+                  <img src={thumb(v)} alt="" style={{ width: 54, height: 54, borderRadius: 9, objectFit: 'cover', flexShrink: 0, background: '#000' }} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, fontSize: 13.5 }}>Version vom {vt(v.at)}</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{isV1 ? 'jetzt Variante 1' : isV2 ? 'jetzt Variante 2' : 'frühere Version'}{v.colors ? ' · ' + v.colors : ''}</div>
+                  </div>
+                  {isV1 || isV2
+                    ? <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 9px', borderRadius: 99, background: isV2 ? '#1a9bff' : 'var(--bg-alt)', color: isV2 ? '#fff' : 'var(--text-muted)', border: '1px solid var(--border)' }}>{isV2 ? 'V2' : 'V1'}</span>
+                    : <MB small kind="neon" onClick={() => { if (busy || ordered) return; if (confirm(`Version vom ${vt(v.at)} wieder als Variante 2 setzen? Die Kundin sieht sie dann als „Neueste Version“.`)) call({ action: 'setV2', idx: i }).then(() => setAll(false)) }} title={ordered ? 'Angebot ist schon bestellt' : ''}>↺ Als Variante 2</MB>}
+                </div>
+              )
+            })}
+            {ordered && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>Angebot ist schon bestellt, Varianten können nicht mehr getauscht werden.</div>}
+          </div>
+        </div>
+      )}
+
+      {co > 0 && (() => {
+        const v = co === 1 ? v1 : v2
+        return (
+          <div onClick={() => !busy && setCo(0)} style={overlay}>
+            <div onClick={e => e.stopPropagation()} style={box}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                <b style={{ fontSize: 16 }}>Checkout-Bild · Variante {co}</b>
+                <span onClick={() => !busy && setCo(0)} style={{ cursor: 'pointer', color: 'var(--text-muted)', fontSize: 18 }}>✕</span>
+              </div>
+              <CheckoutImageField src={coOf(co)} onChange={saveCo} inputId={`var-co-${co}`} noUpload title={`Checkout-Bild (1:1) · Variante ${co}`} cropSrcs={[v.images?.[0] || null, v.images?.[1] || null]} />
+              {busy && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 10 }}>Wird gespeichert …</div>}
+            </div>
+          </div>
+        )
+      })()}
+    </div>
+  )
+}
+
 function MGallery({ o }) {
   const list = mImgs(o)
   const [i, setI] = useState(0)
@@ -1226,7 +1329,7 @@ function MDetail({ o, onEdit, onContact, onReview, onDiscount, onDiscReminder, o
       )}
 
       <div className="nf-g3" style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr', gap: 16 }}>
-        <MCard title="Vorschau"><MGallery o={o} /></MCard>
+        <MCard title="Vorschau"><MGallery o={o} /><MVariants o={o} onReload={onReload} /></MCard>
         <MCard title="Konfiguration">
           <div style={{ marginBottom: 12 }}>
             <MKv k="Maße" v={o.width && o.height ? `${o.width} × ${o.height} cm${o.size_warning_enabled ? ' ⚠️' : ''}` : '–'} />
