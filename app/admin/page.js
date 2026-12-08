@@ -763,30 +763,30 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
   const goManage = (st) => { setManageStatus(st || ''); setTab('manage') }
 
   const stat = (icon, label, n, c, st) => (
-    <button className="nf-h" onClick={() => goManage(st)} title={`Alle Angebote mit Status „${label}“`} style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 14, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', fontFamily: 'inherit', color: 'var(--text)', textAlign: 'left', width: '100%' }}>
-      <span style={{ width: 38, height: 38, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, background: c + '22', border: `1px solid ${c}55`, flexShrink: 0 }}>{icon}</span>
-      <span style={{ flex: 1 }}><span style={{ display: 'block', color: 'var(--text-muted)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '.05em' }}>{label}</span><b style={{ fontSize: 22 }}>{n}</b></span>
-      <span style={{ color: c, fontSize: 18 }}>→</span>
+    <button className="nf-h" onClick={() => goManage(st)} title={`Alle Angebote mit Status „${label}“`} style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 14, padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 14, cursor: 'pointer', fontFamily: 'inherit', color: 'var(--text)', textAlign: 'left', width: '100%' }}>
+      <span style={{ width: 48, height: 48, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 23, background: c + '22', border: `1px solid ${c}55`, flexShrink: 0 }}>{icon}</span>
+      <span style={{ flex: 1 }}><span style={{ display: 'block', color: 'var(--text-muted)', fontSize: 12.5, textTransform: 'uppercase', letterSpacing: '.05em' }}>{label}</span><b style={{ fontSize: 30 }}>{n}</b></span>
+      <span style={{ color: c, fontSize: 22 }}>→</span>
     </button>
   )
   const row = (icon, title, sub, c, onClick) => (
-    <button className="nf-h" onClick={onClick} style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 16, padding: 18, display: 'flex', alignItems: 'center', gap: 14, cursor: 'pointer', fontFamily: 'inherit', color: 'var(--text)', textAlign: 'left', width: '100%' }}>
-      <span style={{ width: 46, height: 46, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, background: c + '22', border: `1px solid ${c}55`, flexShrink: 0 }}>{icon}</span>
-      <span style={{ flex: 1 }}><b style={{ display: 'block', fontSize: 17 }}>{title}</b><span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>{sub}</span></span>
-      <span style={{ color: c, fontSize: 20 }}>→</span>
+    <button className="nf-h" onClick={onClick} style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 18, padding: 26, display: 'flex', alignItems: 'center', gap: 18, cursor: 'pointer', fontFamily: 'inherit', color: 'var(--text)', textAlign: 'left', width: '100%' }}>
+      <span style={{ width: 60, height: 60, borderRadius: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, background: c + '22', border: `1px solid ${c}55`, flexShrink: 0 }}>{icon}</span>
+      <span style={{ flex: 1 }}><b style={{ display: 'block', fontSize: 22 }}>{title}</b><span style={{ color: 'var(--text-muted)', fontSize: 14.5 }}>{sub}</span></span>
+      <span style={{ color: c, fontSize: 24 }}>→</span>
     </button>
   )
-  const btn = { display: 'block', width: '100%', border: 'none', borderRadius: 10, padding: 14, fontWeight: 800, fontSize: 14.5, cursor: 'pointer', fontFamily: 'inherit', color: '#fff' }
+  const btn = { display: 'block', width: '100%', border: 'none', borderRadius: 12, padding: 18, fontWeight: 800, fontSize: 17, cursor: 'pointer', fontFamily: 'inherit', color: '#fff' }
 
   const zentrale = (
-    <div style={{ borderRadius: 20, padding: 28, background: 'linear-gradient(150deg,#050a17,#0f2a5c 60%,#1b1550)', border: '1px solid #1c3058', color: '#e8f1ff', display: 'flex', flexDirection: 'column', gap: 10, boxSizing: 'border-box', height: '100%' }}>
-      <div style={{ fontSize: 40 }}>🏢</div>
+    <div style={{ borderRadius: 24, padding: 38, background: 'linear-gradient(150deg,#050a17,#0f2a5c 60%,#1b1550)', border: '1px solid #1c3058', color: '#e8f1ff', display: 'flex', flexDirection: 'column', gap: 14, boxSizing: 'border-box', height: '100%' }}>
+      <div style={{ fontSize: 56 }}>🏢</div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <b style={{ fontSize: 28 }}>KI-Zentrale</b>
-        {due > 0 && <span title="Angebote, die auf Erinnerung, Rabatt oder Bewertung warten" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: '#f5c2421f', border: '1px solid #f5c24266', color: '#ffd666', fontWeight: 800, fontSize: 13, padding: '5px 11px', borderRadius: 99 }}><i style={{ width: 8, height: 8, borderRadius: '50%', background: '#f5c242', display: 'inline-block', animation: 'nfGold 1.4s infinite' }} />{due} fällig</span>}
+        <b style={{ fontSize: 38 }}>KI-Zentrale</b>
+        {due > 0 && <span title="Angebote, die auf Erinnerung, Rabatt oder Bewertung warten" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: '#f5c2421f', border: '1px solid #f5c24266', color: '#ffd666', fontWeight: 800, fontSize: 15, padding: '7px 14px', borderRadius: 99 }}><i style={{ width: 8, height: 8, borderRadius: '50%', background: '#f5c242', display: 'inline-block', animation: 'nfGold 1.4s infinite' }} />{due} fällig</span>}
       </div>
-      <div style={{ color: '#86a0c9', fontSize: 14 }}>Dein 3D-Büro mit allen Abteilungen und KI-Agenten.</div>
-      <div className="nf-h2" style={{ margin: '8px 0' }}>
+      <div style={{ color: '#86a0c9', fontSize: 16.5 }}>Dein 3D-Büro mit allen Abteilungen und KI-Agenten.</div>
+      <div className="nf-h2" style={{ margin: '12px 0' }}>
         {stat('🏭', 'In Produktion', prod, '#f59e0b', 'in_production')}
         {stat('🚚', 'Unterwegs', ship, '#22c55e', 'shipped')}
       </div>
@@ -794,10 +794,10 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
     </div>
   )
   const actions = (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ borderRadius: 16, padding: 20, background: 'radial-gradient(ellipse at 15% 0%,#0e4a5e 0%,#0a0a0a 70%)', border: `1px solid ${NEON}66`, color: '#fff' }}>
-        <b style={{ fontSize: 19 }}>✏️ Neues Angebot</b>
-        <div style={{ color: '#9ca3af', fontSize: 13, margin: '4px 0 12px' }}>TNC-Link einfügen, Preis prüfen, fertig.</div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ borderRadius: 20, padding: 30, background: 'radial-gradient(ellipse at 15% 0%,#0e4a5e 0%,#0a0a0a 70%)', border: `1px solid ${NEON}66`, color: '#fff' }}>
+        <b style={{ fontSize: 26 }}>✏️ Neues Angebot</b>
+        <div style={{ color: '#9ca3af', fontSize: 15, margin: '6px 0 18px' }}>TNC-Link einfügen, Preis prüfen, fertig.</div>
         <button className="nf-h" onClick={() => setTab('create')} style={{ ...btn, background: 'linear-gradient(90deg,#1fb6e0,#1f6bff)' }}>＋ Angebot erstellen</button>
       </div>
       {row('📋', 'Meine Angebote', `${offers.length} Angebote`, '#3aa0ff', () => goManage(''))}
@@ -812,8 +812,8 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
         .nf-h:hover{transform:translateY(-2px);filter:brightness(1.06)}
         .nf-h:active{transform:scale(.97)}
         @keyframes nfGold{0%{box-shadow:0 0 0 0 #f5c24299}100%{box-shadow:0 0 0 8px #f5c24200}}
-        .nf-hgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:stretch}
-        .nf-h2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .nf-hgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:stretch}
+        .nf-h2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         @media(max-width:820px){.nf-hgrid{grid-template-columns:1fr}.nf-hgrid>:first-child{order:2}}
         @media(max-width:420px){.nf-h2{grid-template-columns:1fr}}
       `}</style>
@@ -824,9 +824,9 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
           <button className="nf-logout" onClick={onLogout} style={{ background: 'transparent', border: '1px solid #2b2e36', color: '#9ca3af', borderRadius: 8, padding: '8px 14px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>Abmelden</button>
         </div>
       </div>
-      <div style={{ maxWidth: 1080, margin: '0 auto', padding: '32px 20px 60px' }}>
-        <h1 style={{ fontSize: 30, fontWeight: 800, margin: 0 }}>{hi}{name ? `, ${name}` : ''} 👋</h1>
-        <div style={{ color: 'var(--text-muted)', margin: '4px 0 22px' }}>{today}</div>
+      <div style={{ maxWidth: 1380, margin: '0 auto', padding: '48px 24px 70px' }}>
+        <h1 style={{ fontSize: 42, fontWeight: 800, margin: 0 }}>{hi}{name ? `, ${name}` : ''} 👋</h1>
+        <div style={{ color: 'var(--text-muted)', fontSize: 17, margin: '6px 0 30px' }}>{today}</div>
         <div className="nf-hgrid">{zentrale}{actions}</div>
       </div>
     </>
