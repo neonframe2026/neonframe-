@@ -113,7 +113,7 @@ export default function SettingsPage({ onBack }) {
     <div className={'nfs' + (dark ? ' dark' : '')}>
       <style>{css}</style>
       <div className="wrap">
-        <button className="back" onClick={onBack}>← Zurück zur Zentrale</button>
+        <button className="back" onClick={onBack}>← Zurück</button>
         <div className="t">
           <div><h2>Einstellungen · Benutzer</h2><div className="sub">Nur für Administratoren sichtbar</div></div>
           <button className="btn" onClick={() => { setErr(''); setOk(''); setOpen(true) }}>+ Mitarbeiter hinzufügen</button>
