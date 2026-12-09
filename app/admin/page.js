@@ -754,9 +754,13 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
       setName(String(u.user_metadata?.name || u.app_metadata?.name || '').trim().split(' ')[0])
     }).catch(() => {})
   }, [])
-  const due = offers.filter(mIsRed).length
+  // Letzte Zahlen aus dem Browser: sofort anzeigen, im Hintergrund aktualisieren
+  const [memo] = useState(() => { try { return JSON.parse(localStorage.getItem('nf_home') || '{}') } catch { return {} } })
+  const live = offers.length > 0
+  const due = live ? offers.filter(mIsRed).length : (memo.due || 0)
   // Gleiche Zahl wie die Glocke in der Zentrale (Freigaben, Anfragen, Mails, Berichte, Warnungen)
-  const [extra, setExtra] = useState(0)
+  const [extra, setExtra] = useState(memo.extra || 0)
+  const [fresh, setFresh] = useState(false)
   useEffect(() => {
     let alive = true
     ;(async () => {
@@ -767,13 +771,18 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
       const len = (x) => Array.isArray(x) ? x.length : 0
       const t = Array.isArray(tasks) ? tasks.filter(x => x.type === 'offer' || x.type === 'update').length : 0
       const rep = st?.periods ? ['week', 'month', 'year'].filter(k => st.periods[k]?.report?.seen === false).length : 0
-      if (alive) setExtra(t + len(ek?.open) + len(sh?.open) + len(jo?.open) + len(fu?.wa) + rep + len(al))
+      if (alive) { setExtra(t + len(ek?.open) + len(sh?.open) + len(jo?.open) + len(fu?.wa) + rep + len(al)); setFresh(true) }
     })()
     return () => { alive = false }
   }, [])
   const open = due + extra
-  const prod = offers.filter(o => o.status === 'in_production').length
-  const ship = offers.filter(o => o.status === 'shipped').length
+  const prod = live ? offers.filter(o => o.status === 'in_production').length : (memo.prod || 0)
+  const ship = live ? offers.filter(o => o.status === 'shipped').length : (memo.ship || 0)
+  const total = live ? offers.length : (memo.total || 0)
+  useEffect(() => {
+    if (!live) return
+    try { localStorage.setItem('nf_home', JSON.stringify({ due, prod, ship, total, extra: fresh ? extra : (memo.extra || 0) })) } catch {}
+  }, [live, due, prod, ship, total, extra, fresh])
   const h = new Date().getHours()
   const hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend'
   const today = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -817,7 +826,7 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
         <div style={{ color: '#9ca3af', fontSize: 15, margin: '6px 0 18px' }}>TNC-Link einfügen, Preis prüfen, fertig.</div>
         <button className="nf-h" onClick={() => setTab('create')} style={{ ...btn, background: 'linear-gradient(90deg,#1fb6e0,#1f6bff)' }}>＋ Angebot erstellen</button>
       </div>
-      {row('📋', 'Meine Angebote', `${offers.length} Angebote`, '#3aa0ff', () => goManage(''))}
+      {row('📋', 'Meine Angebote', `${total} Angebote`, '#3aa0ff', () => goManage(''))}
       {row('⚙️', 'Einstellungen', 'Preise, Black Week, Nutzer, TNC', '#9ca3af', () => setTab('settings'))}
     </div>
   )
