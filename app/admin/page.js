@@ -1225,6 +1225,66 @@ function MInternalNote({ o }) {
   )
 }
 
+// ---------- Bestellung & Versand (live aus Shopify) ----------
+const M_PAY = { paypal: 'PayPal', klarna: 'Klarna', klarna_pay_later: 'Klarna', shopify_payments: 'Kreditkarte', manual: 'Manuell' }
+const M_FIN = { PAID: 'bezahlt', PENDING: 'offen', AUTHORIZED: 'autorisiert', PARTIALLY_PAID: 'teilweise bezahlt', REFUNDED: 'erstattet', PARTIALLY_REFUNDED: 'teilweise erstattet', VOIDED: 'storniert' }
+const mAddrLines = (a) => a ? [a.name, a.company, a.address1, a.address2, [a.zip, a.city].filter(Boolean).join(' '), a.country].filter(Boolean) : []
+const mTrackUrl = (o) => {
+  const n = encodeURIComponent(o.tracking_number || ''), c = String(o.tracking_company || 'DHL').toLowerCase()
+  if (c.includes('dpd')) return `https://tracking.dpd.de/status/de_DE/parcel/${n}`
+  if (c.includes('gls')) return `https://gls-group.com/DE/de/paketverfolgung?match=${n}`
+  if (c.includes('ups')) return `https://www.ups.com/track?loc=de_DE&tracknum=${n}`
+  return `https://www.dhl.com/de-de/home/tracking.html?tracking-id=${n}`
+}
+function MOrderInfo({ o }) {
+  const [d, setD] = useState(null)
+  const [err, setErr] = useState('')
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    setD(null); setErr('')
+    if (!o.shopify_order_id) { setErr('Keine Shopify-Bestellung verknüpft.'); return }
+    fetch(`/api/order-details?id=${o.id}`).then(r => r.json()).then(j => j.error ? setErr(j.error) : setD(j)).catch(e => setErr(e.message))
+  }, [o.id, o.shopify_order_id])
+  const sub = { fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 6 }
+  const txt = { fontSize: 14, lineHeight: 1.55, color: 'var(--text)', wordBreak: 'break-word' }
+  const lnk = { display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 10, padding: '7px 11px', fontSize: 12, fontWeight: 700, textDecoration: 'none', border: '1px solid var(--border)', color: 'var(--text)', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit' }
+  if (err) return <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>{err}</div>
+  if (!d) return <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>Lädt Bestelldaten aus Shopify …</div>
+  const ship = mAddrLines(d.shipping), bill = mAddrLines(d.billing)
+  const same = !bill.length || ship.join('|').toLowerCase() === bill.join('|').toLowerCase()
+  const pay = [...new Set((d.gateways || []).map(g => M_PAY[g] || g))].join(', ')
+  const copy = () => { navigator.clipboard?.writeText(ship.join('\n')); setCopied(true); setTimeout(() => setCopied(false), 1500) }
+  const Lines = ({ l }) => <div style={txt}>{l.map((x, i) => <div key={i} style={i === 0 ? { fontWeight: 700 } : null}>{x}</div>)}</div>
+  return (
+    <div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
+        {d.url && <a href={d.url} target="_blank" rel="noreferrer" style={lnk}>🛒 Shopify {d.name} ↗</a>}
+        {(pay || d.status) && <span style={{ ...lnk, cursor: 'default', ...mTint(d.status === 'PAID' ? '#10b981' : '#f59e0b') }}>{[pay, M_FIN[d.status] || d.status].filter(Boolean).join(' · ')}</span>}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 20 }}>
+        <div>
+          <div style={sub}>📦 Lieferadresse</div>
+          {ship.length ? <Lines l={ship} /> : <div style={{ ...txt, color: 'var(--text-faint)' }}>Keine Lieferadresse</div>}
+          {ship.length > 0 && <button type="button" onClick={copy} style={{ ...lnk, marginTop: 10 }}>{copied ? '✓ Kopiert' : '⧉ Kopieren'}</button>}
+        </div>
+        <div>
+          <div style={sub}>🧾 Rechnungsadresse</div>
+          {same ? <div style={{ ...txt, color: 'var(--text-muted)' }}>Identisch mit Lieferadresse</div> : <Lines l={bill} />}
+        </div>
+        <div>
+          <div style={sub}>👤 Kontakt</div>
+          <div style={txt}>{d.email || o.customer_email || '–'}<br />{d.phone || 'Keine Telefonnummer'}</div>
+          {o.tracking_number && <>
+            <div style={{ ...sub, marginTop: 14 }}>🚚 Sendung</div>
+            <div style={{ ...txt, fontSize: 12.5 }}>{o.tracking_company || 'DHL'}<br />{o.tracking_number}</div>
+            <a href={mTrackUrl(o)} target="_blank" rel="noreferrer" style={{ ...lnk, marginTop: 10, ...mTint('#0a9bff') }}>Sendung verfolgen ↗</a>
+          </>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // Bestellstatus von Hand setzen (auch zurück). Datum wird mitgespeichert, spätere Schritte werden geleert.
 const M_STEPS = [['confirmed', 'Bestellt', 'ordered_at'], ['in_production', 'In Produktion', 'production_at'], ['packing', 'Prüfung & Verpackung', 'label_at'], ['shipped', 'Versendet', 'shipped_at'], ['delivered', 'Zugestellt', 'delivered_at']]
 function MOrderStatus({ o, onReload }) {
