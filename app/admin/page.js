@@ -1552,6 +1552,7 @@ function MDetail({ o, onEdit, onContact, onReview, onDiscount, onDiscReminder, o
         </MCard>
       </div>
 
+      {['confirmed', 'in_production', 'shipped', 'delivered'].includes(o.status) && <MCard title="Bestellung & Versand"><MOrderInfo o={o} /></MCard>}
       {['confirmed', 'in_production', 'shipped', 'delivered'].includes(o.status) && <MCard title="Bestellstatus"><MOrderStatus o={o} onReload={onReload} /></MCard>}
     </div>
   )
