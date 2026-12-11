@@ -1062,6 +1062,8 @@ function MGallery({ o }) {
 }
 
 function MTimeline({ o }) {
+  const [all, setAll] = useState(false)
+  useEffect(() => { setAll(false) }, [o.id])
   const bought = ['confirmed', 'in_production', 'shipped', 'delivered'].includes(o.status)
   const shipped = o.status === 'shipped' || o.status === 'delivered'
   const prodAt = o.order_email_sent_at ? new Date(o.order_email_sent_at) : null
@@ -1093,11 +1095,16 @@ function MTimeline({ o }) {
     { t: 'Zugestellt', d: at(o.delivered_at), c: '#10b981', done: o.status === 'delivered' },
     { t: '✉️ Bewertungs-Mail gesendet', d: at(o.review_email_sent_at), c: '#facc15', done: !!o.review_email_sent_at, k: 'bewertung' },
   ]
+  // Nur 4 Schritte zeigen: die letzten erledigten + den nächsten offenen
+  const lastDone = ev.reduce((m, e, i) => e.done ? i : m, 0)
+  const end = Math.min(ev.length, lastDone + 2), start = Math.max(0, end - 4)
+  const list = all ? ev : ev.slice(start, end)
   return (
     <div>
-      {ev.map((e, i) => (
-        <div key={i} style={{ display: 'flex', gap: 12, position: 'relative', paddingBottom: i < ev.length - 1 ? 16 : 0 }}>
-          {i < ev.length - 1 && <span style={{ position: 'absolute', left: 6, top: 16, bottom: 0, width: 2, background: 'var(--border)' }} />}
+      {ev.length > 4 && <button type="button" onClick={() => setAll(!all)} style={{ background: 'transparent', border: 0, padding: 0, marginBottom: 14, color: '#0a9bff', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{all ? 'Weniger anzeigen ▴' : `Alle Schritte anzeigen (${ev.length}) ▾`}</button>}
+      {list.map((e, i) => (
+        <div key={i} style={{ display: 'flex', gap: 12, position: 'relative', paddingBottom: i < list.length - 1 ? 16 : 0 }}>
+          {i < list.length - 1 && <span style={{ position: 'absolute', left: 6, top: 16, bottom: 0, width: 2, background: 'var(--border)' }} />}
           <span style={{ width: 14, height: 14, borderRadius: '50%', flexShrink: 0, marginTop: 2, background: e.done ? e.c : 'transparent', border: `2px solid ${e.done ? e.c : 'var(--border)'}`, boxShadow: e.done ? `0 0 10px ${e.c}88` : 'none' }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -1236,20 +1243,44 @@ const mTrackUrl = (o) => {
   if (c.includes('ups')) return `https://www.ups.com/track?loc=de_DE&tracknum=${n}`
   return `https://www.dhl.com/de-de/home/tracking.html?tracking-id=${n}`
 }
-function MOrderInfo({ o }) {
+// Kundendaten (Telefon aus der Anfrage + Bestellung aus Shopify), pro Angebot nur einmal laden
+const M_OD = {}
+function useMOrderDetails(o) {
   const [d, setD] = useState(null)
-  const [err, setErr] = useState('')
-  const [copied, setCopied] = useState(false)
   useEffect(() => {
-    setD(null); setErr('')
-    if (!o.shopify_order_id) { setErr('Keine Shopify-Bestellung verknüpft.'); return }
-    fetch(`/api/order-details?id=${o.id}`).then(r => r.json()).then(j => j.error ? setErr(j.error) : setD(j)).catch(e => setErr(e.message))
+    let on = true; setD(null)
+    const key = o.id + ':' + (o.shopify_order_id || '')
+    if (!M_OD[key]) M_OD[key] = fetch(`/api/order-details?id=${o.id}`).then(r => r.json()).catch(e => ({ error: e.message }))
+    M_OD[key].then(j => { if (on) setD(j) })
+    return () => { on = false }
   }, [o.id, o.shopify_order_id])
-  const sub = { fontSize: 12, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 6 }
+  return d
+}
+function MCustomer({ o }) {
+  const j = useMOrderDetails(o)
+  const tel = j?.order?.phone || j?.phone || ''
+  const row = { fontSize: 14, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: 4 }
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div style={{ width: 46, height: 46, borderRadius: 12, background: `${M_NEON}22`, border: `1px solid ${M_NEON}55`, color: M_NEON, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 18, flexShrink: 0 }}>{(o.project || '?')[0].toUpperCase()}</div>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontWeight: 800, fontSize: 16 }}>{o.project || '–'}</div>
+        <div style={row}>✉️ {o.customer_email || 'keine E-Mail'}</div>
+        {tel && <div style={row}>📞 <a href={`tel:${tel.replace(/\s/g, '')}`} style={{ color: 'inherit', textDecoration: 'none' }}>{tel}</a></div>}
+      </div>
+    </div>
+  )
+}
+function MOrderInfo({ o }) {
+  const j = useMOrderDetails(o)
+  const [copied, setCopied] = useState(false)
+  const sub = { fontSize: 14, color: 'var(--text)', fontWeight: 800, marginBottom: 8 }
   const txt = { fontSize: 14, lineHeight: 1.55, color: 'var(--text)', wordBreak: 'break-word' }
   const lnk = { display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 10, padding: '7px 11px', fontSize: 12, fontWeight: 700, textDecoration: 'none', border: '1px solid var(--border)', color: 'var(--text)', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit' }
+  const err = !o.shopify_order_id ? 'Keine Shopify-Bestellung verknüpft.' : (j?.error || (j && !j.order ? 'Keine Bestelldaten gefunden.' : ''))
   if (err) return <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>{err}</div>
-  if (!d) return <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>Lädt Bestelldaten aus Shopify …</div>
+  if (!j) return <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>Lädt Bestelldaten aus Shopify …</div>
+  const d = j.order
   const ship = mAddrLines(d.shipping), bill = mAddrLines(d.billing)
   const same = !bill.length || ship.join('|').toLowerCase() === bill.join('|').toLowerCase()
   const pay = [...new Set((d.gateways || []).map(g => M_PAY[g] || g))].join(', ')
@@ -1269,16 +1300,14 @@ function MOrderInfo({ o }) {
         </div>
         <div>
           <div style={sub}>🧾 Rechnungsadresse</div>
-          {same ? <div style={{ ...txt, color: 'var(--text-muted)' }}>Identisch mit Lieferadresse</div> : <Lines l={bill} />}
+          {same ? <div style={txt}>Identisch mit Lieferadresse</div> : <Lines l={bill} />}
         </div>
         <div>
-          <div style={sub}>👤 Kontakt</div>
-          <div style={txt}>{d.email || o.customer_email || '–'}<br />{d.phone || 'Keine Telefonnummer'}</div>
-          {o.tracking_number && <>
-            <div style={{ ...sub, marginTop: 14 }}>🚚 Sendung</div>
-            <div style={{ ...txt, fontSize: 12.5 }}>{o.tracking_company || 'DHL'}<br />{o.tracking_number}</div>
+          <div style={sub}>🚚 Sendung</div>
+          {o.tracking_number ? <>
+            <div style={{ ...txt, fontSize: 13 }}>{o.tracking_company || 'DHL'}<br />{o.tracking_number}</div>
             <a href={mTrackUrl(o)} target="_blank" rel="noreferrer" style={{ ...lnk, marginTop: 10, ...mTint('#0a9bff') }}>Sendung verfolgen ↗</a>
-          </>}
+          </> : <div style={{ ...txt, color: 'var(--text-muted)' }}>Noch keine Sendungsnummer</div>}
         </div>
       </div>
     </div>
@@ -1541,13 +1570,7 @@ function MDetail({ o, onEdit, onContact, onReview, onDiscount, onDiscReminder, o
         </MCard>
         <MCard title="Verlauf"><MTimeline o={o} /></MCard>
         <MCard title="Kunde & Notiz">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 46, height: 46, borderRadius: 12, background: `${M_NEON}22`, border: `1px solid ${M_NEON}55`, color: M_NEON, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 18, flexShrink: 0 }}>{(o.project || '?')[0].toUpperCase()}</div>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 800, fontSize: 15 }}>{o.project || '–'}</div>
-              <div style={{ fontSize: 12, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis' }}>✉️ {o.customer_email || 'keine E-Mail'}</div>
-            </div>
-          </div>
+          <MCustomer o={o} />
           <div style={{ marginTop: 14, fontSize: 13, lineHeight: 1.6, color: o.customer_note ? 'var(--text)' : 'var(--text-faint)', whiteSpace: 'pre-wrap' }}>{o.customer_note || 'Keine Notiz hinterlegt.'}</div>
         </MCard>
       </div>
