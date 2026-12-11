@@ -1245,7 +1245,11 @@ function MOrderStatus({ o, onReload }) {
     // "Ohne Datum" (nur In Produktion): Datum bleibt leer, die TNC-Automatik trägt es später nach
     body[M_STEPS[sel][2]] = (noDate && sel === 1) ? null : (date === today() ? new Date().toISOString() : new Date(date + 'T12:00:00').toISOString())
     for (let j = sel + 1; j < M_STEPS.length; j++) body[M_STEPS[j][2]] = null
-    if (sel >= 2) body.tracking_number = trk.trim() || null
+    if (sel >= 2) {
+      body.tracking_number = trk.trim() || null
+      // Nummer von Hand geändert: alte TNC-Nummer merken, damit die Automatik sie nicht zurückschreibt
+      if (body.tracking_number && o.tracking_number && body.tracking_number !== o.tracking_number) body.tracking_tnc_ignore = o.tracking_tnc_ignore || o.tracking_number
+    }
     setSt('Speichert …')
     try {
       const r = await fetch(`/api/offers?id=${o.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
