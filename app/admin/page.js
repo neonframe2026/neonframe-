@@ -1261,20 +1261,17 @@ function MCustomer({ o }) {
   const tel = j?.order?.phone || j?.phone || ''
   const row = { fontSize: 14, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: 4 }
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <div style={{ width: 46, height: 46, borderRadius: 12, background: `${M_NEON}22`, border: `1px solid ${M_NEON}55`, color: M_NEON, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 18, flexShrink: 0 }}>{(o.project || '?')[0].toUpperCase()}</div>
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontWeight: 800, fontSize: 16 }}>{o.project || '–'}</div>
-        <div style={row}>✉️ {o.customer_email || 'keine E-Mail'}</div>
-        {tel && <div style={row}>📞 <a href={`tel:${tel.replace(/\s/g, '')}`} style={{ color: 'inherit', textDecoration: 'none' }}>{tel}</a></div>}
-      </div>
+    <div style={{ minWidth: 0 }}>
+      <div style={{ ...row, marginTop: 0, fontWeight: 800, fontSize: 16 }}>👤 {o.project || '–'}</div>
+      <div style={row}>✉️ {o.customer_email || 'keine E-Mail'}</div>
+      {tel && <div style={row}>📞 <a href={`tel:${tel.replace(/\s/g, '')}`} style={{ color: 'inherit', textDecoration: 'none' }}>{tel}</a></div>}
     </div>
   )
 }
 function MOrderInfo({ o }) {
   const j = useMOrderDetails(o)
   const [copied, setCopied] = useState(false)
-  const sub = { fontSize: 14, color: 'var(--text)', fontWeight: 800, marginBottom: 8 }
+    const sub = { fontSize: 14, color: 'var(--text)', fontWeight: 800, marginBottom: 8, textDecoration: 'underline', textUnderlineOffset: 4 }
   const txt = { fontSize: 14, lineHeight: 1.55, color: 'var(--text)', wordBreak: 'break-word' }
   const lnk = { display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 10, padding: '7px 11px', fontSize: 12, fontWeight: 700, textDecoration: 'none', border: '1px solid var(--border)', color: 'var(--text)', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit' }
   const err = !o.shopify_order_id ? 'Keine Shopify-Bestellung verknüpft.' : (j?.error || (j && !j.order ? 'Keine Bestelldaten gefunden.' : ''))
@@ -1285,14 +1282,14 @@ function MOrderInfo({ o }) {
   const same = !bill.length || ship.join('|').toLowerCase() === bill.join('|').toLowerCase()
   const pay = [...new Set((d.gateways || []).map(g => M_PAY[g] || g))].join(', ')
   const copy = () => { navigator.clipboard?.writeText(ship.join('\n')); setCopied(true); setTimeout(() => setCopied(false), 1500) }
-  const Lines = ({ l }) => <div style={txt}>{l.map((x, i) => <div key={i} style={i === 0 ? { fontWeight: 700 } : null}>{x}</div>)}</div>
+  const Lines = ({ l }) => <div style={txt}>{l.map((x, i) => <div key={i}>{x}</div>)}</div>
   return (
     <div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
         {d.url && <a href={d.url} target="_blank" rel="noreferrer" style={lnk}>🛒 Shopify {d.name} ↗</a>}
         {(pay || d.status) && <span style={{ ...lnk, cursor: 'default', ...mTint(d.status === 'PAID' ? '#10b981' : '#f59e0b') }}>{[pay, M_FIN[d.status] || d.status].filter(Boolean).join(' · ')}</span>}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 20 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 20, justifyItems: 'center' }}>
         <div>
           <div style={sub}>📦 Lieferadresse</div>
           {ship.length ? <Lines l={ship} /> : <div style={{ ...txt, color: 'var(--text-faint)' }}>Keine Lieferadresse</div>}
