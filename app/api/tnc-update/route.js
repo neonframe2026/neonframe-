@@ -43,10 +43,12 @@ async function copyImage(url, offerId, n) {
   try {
     const res = await fetch(url, { cache: 'no-store' })
     if (!res.ok) return null
-    const type = (res.headers.get('content-type') || 'image/jpeg').split(';')[0]
-    const ext = type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg'
+    const type0 = (res.headers.get('content-type') || 'image/jpeg').split(';')[0]
+    const klein = await bildVerkleinern(Buffer.from(await res.arrayBuffer()), type0)
+    const type = klein.type || type0
+    const ext = klein.ext || (type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg')
     const path = `${offerId}-tnc-${n}-${Date.now()}.${ext}`
-    const { error } = await db().storage.from('offer-images').upload(path, Buffer.from(await res.arrayBuffer()), { contentType: type, upsert: true })
+    const { error } = await db().storage.from('offer-images').upload(path, klein.buffer, { contentType: type, upsert: true })
     if (error) return null
     return db().storage.from('offer-images').getPublicUrl(path).data.publicUrl
   } catch { return null }
