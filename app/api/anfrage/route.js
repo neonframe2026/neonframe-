@@ -1,5 +1,6 @@
 import { pushDb } from '../../../lib/push'
 import { addAlert } from '../../../lib/alerts'
+import { requireUser } from '../../../lib/api-auth'
 
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'
@@ -9,6 +10,7 @@ export const maxDuration = 60
 // 1. sofort in Supabase speichern (konfigurator_anfragen)
 // 2. serverseitig an Make weiterleiten
 // 3. bei Fehler: Warnung in der Zentrale (Anfrage bleibt gespeichert)
+// PUT ?id=… (nur eingeloggt): gespeicherte Anfrage erneut an Make senden (Knopf in der Zentrale)
 // Braucht in Vercel: MAKE_KONFIGURATOR_WEBHOOK, SUPABASE_SERVICE_ROLE_KEY
 const ORIGINS = ['https://neonframe.de', 'https://www.neonframe.de', 'https://atcbcn-sh.myshopify.com']
 const cors = req => {
@@ -83,11 +85,29 @@ export async function POST(req) {
     await addAlert({
       kind: 'make',
       title: '⚠️ Make: Anfrage nicht weitergeleitet',
-      body: `${kunde} · ${make.error} · ${id ? 'Anfrage #' + id + ' ist gespeichert.' : 'Anfrage konnte NICHT gespeichert werden, bitte Kunden direkt melden.'}`
+      body: `${kunde} · ${make.error} · ${id ? 'Anfrage #' + id + ' ist gespeichert.' : 'Anfrage konnte NICHT gespeichert werden, bitte Kunden direkt melden.'}`,
+      anfrage: id, email: c(payload.email)
     })
   }
 
   // Kunde bekommt nur dann einen Fehler, wenn die Anfrage weder gespeichert noch an Make gesendet wurde
   if (!id && !make.ok) return Response.json({ success: false }, { status: 502, headers })
   return Response.json({ success: true, id }, { headers })
+}
+
+export async function PUT(req) {
+  const no = await requireUser(req); if (no) return no
+  const id = Number(new URL(req.url).searchParams.get('id'))
+  if (!id) return Response.json({ error: 'id fehlt' }, { status: 400 })
+  const sb = pushDb()
+  const { data: row, error } = await sb.from('konfigurator_anfragen').select('id, payload, make_status').eq('id', id).maybeSingle()
+  if (error || !row) return Response.json({ error: 'Anfrage #' + id + ' nicht gefunden' }, { status: 404 })
+  if (row.make_status === 'gesendet') return Response.json({ success: true, schon: true })
+  const make = await sendToMake(row.payload)
+  await sb.from('konfigurator_anfragen').update(make.ok
+    ? { make_status: 'gesendet', make_sent_at: new Date().toISOString(), make_error: null, payload: ohneBilder(row.payload) }
+    : { make_status: 'fehler', make_error: make.error }
+  ).eq('id', id)
+  if (!make.ok) return Response.json({ error: make.error }, { status: 502 })
+  return Response.json({ success: true })
 }
