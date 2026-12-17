@@ -85,7 +85,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-bloc
 .drop h4{margin:4px 8px 6px;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
 .drop button{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border-radius:8px}
 .drop button:hover{background:var(--surface-2)}
-.drop .empty{padding:8px;color:var(--muted);font-size:13px} .drop .alrt{display:grid;grid-template-columns:32px minmax(0,1fr) 24px;gap:10px;align-items:center;padding:8px;border-radius:8px;background:rgba(255,77,94,.1);margin-bottom:6px} .drop .alx{all:unset;cursor:pointer;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;color:var(--muted)} .drop .alx:hover{background:var(--surface-2)}
+.drop .empty{padding:8px;color:var(--muted);font-size:13px} .drop .alrt{display:grid;grid-template-columns:32px minmax(0,1fr) 24px;gap:10px;align-items:center;padding:8px;border-radius:8px;background:rgba(255,77,94,.1);margin-bottom:6px} .drop .alx{all:unset;cursor:pointer;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;color:var(--muted)} .drop .alx:hover{background:var(--surface-2)} .drop .alb{all:unset;cursor:pointer;display:inline-block;margin:8px 6px 0 0;border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:600;border:1px solid var(--line-2);background:var(--surface-2);color:var(--fg)} .drop .alb.pri{background:#2f6bff;border-color:#2f6bff;color:#fff} .drop .alb[disabled]{opacity:.6;cursor:default} .drop .alrt .alerr{display:block;color:#ff7a86;font-size:12px;margin-top:6px}
 .av{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 12px var(--display);color:#04101f;flex:none}
 .drop b{display:block;font-size:13px}
 .drop small{color:var(--muted);font-size:12px}
@@ -1456,8 +1456,8 @@ function renderDrop(){
     ...ekOpen().map(t=>({p:ANNA,c:DEPTS[4].color,i:'AS',t:`TNC-Anfrage · ${t.name||'Kunde'}`,s:'Anna Schulz · Einkaufs-Agent'})),
     ...DATA.due.map(o=>({p:EMMA,c:DEPTS[5].color,i:'EK',t:`${o.nr} · ${o.name}`,s:o.status})),
   ];
-  const als=DATA.al||[]; drop.innerHTML=(als.length?`<h4>Warnungen</h4>`+als.map(a=>`<div class="alrt"><span class="av" style="background:#ff4d5e;color:#fff">!</span><span><b>${esc(a.title)}</b><small>${esc(a.body)}</small></span><button class="alx" data-alx="${esc(a.id)}" aria-label="Schließen">✕</button></div>`).join(''):'')+`<h4>Wartet auf dich</h4>`+(rows.length?rows.map((r,k)=>`<button data-k="${k}"><span class="av" style="background:${r.c}">${r.i}</span><span><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span></button>`).join(''):`<div class="empty">Alles erledigt. Nichts offen.</div>`);
-drop.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{drop.hidden=true;openPerson(rows[+b.dataset.k].p);}); drop.querySelectorAll('[data-alx]').forEach(b=>b.onclick=ev=>{ev.stopPropagation(); post({ type:'nf-alert-dismiss', id:b.dataset.alx }); DATA.al=(DATA.al||[]).filter(x=>x.id!==b.dataset.alx); updateBadges(); renderDrop();});
+  const als=DATA.al||[]; drop.innerHTML=(als.length?`<h4>Warnungen</h4>`+als.map(a=>`<div class="alrt"><span class="av" style="background:#ff4d5e;color:#fff">!</span><span><b>${esc(a.title)}</b><small>${esc(a.body)}</small>${a.anfrage?`<button class="alb pri" data-alre="${esc(a.id)}" data-anf="${esc(a.anfrage)}">${ALRE[a.id]==='busy'?'Wird gesendet…':'↻ Erneut an Make senden'}</button>`:''}${a.email?`<a class="alb" href="mailto:${esc(a.email)}" target="_blank" rel="noopener">Kunde mailen</a>`:''}${ALRE[a.id]&&ALRE[a.id]!=='busy'?`<span class="alerr">${esc(ALRE[a.id])}</span>`:''}</span><button class="alx" data-alx="${esc(a.id)}" aria-label="Schließen">✕</button></div>`).join(''):'')+`<h4>Wartet auf dich</h4>`+(rows.length?rows.map((r,k)=>`<button data-k="${k}"><span class="av" style="background:${r.c}">${r.i}</span><span><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span></button>`).join(''):`<div class="empty">Alles erledigt. Nichts offen.</div>`);
+drop.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{drop.hidden=true;openPerson(rows[+b.dataset.k].p);}); drop.querySelectorAll('[data-alre]').forEach(b=>b.onclick=ev=>{ev.stopPropagation(); if(ALRE[b.dataset.alre]==='busy') return; ALRE[b.dataset.alre]='busy'; renderDrop(); post({ type:'nf-alert-retry', id:b.dataset.alre, anfrage:b.dataset.anf });}); drop.querySelectorAll('[data-alx]').forEach(b=>b.onclick=ev=>{ev.stopPropagation(); post({ type:'nf-alert-dismiss', id:b.dataset.alx }); DATA.al=(DATA.al||[]).filter(x=>x.id!==b.dataset.alx); updateBadges(); renderDrop();});
 }
 document.getElementById('refBtn').onclick=()=>{ const b=document.getElementById('refBtn'); b.classList.add('spin'); post({ type:'nf-refresh' }); setTimeout(()=>b.classList.remove('spin'),1500); };
 document.getElementById('bell').onclick=e=>{e.stopPropagation(); drop.hidden=!drop.hidden; if(!drop.hidden) renderDrop();};
@@ -1471,6 +1471,12 @@ function renderAgents(){
 }
 document.getElementById('stats').addEventListener('click', e => { if (!e.target.closest('#agbtn')) return; e.stopPropagation(); drop.hidden=true; agdrop.hidden=!agdrop.hidden; if(!agdrop.hidden) renderAgents(); });
 let toastT=null, toastShown=false;
+/* Make-Warnung: Anfrage erneut senden (Antwort von zentrale-frame) */
+var ALRE={};
+window.addEventListener('message',e=>{ const m=e.data||{}; if(m.type!=='nf-alert-retry-res') return;
+  if(m.ok){ delete ALRE[m.id]; DATA.al=(DATA.al||[]).filter(x=>x.id!==m.id); updateBadges(); if(!drop.hidden) renderDrop(); showToast('An Make gesendet ✓','Die Anfrage ist jetzt in Make und in „Neue Anfragen“.',ANNA,'AS'); }
+  else { ALRE[m.id]='Senden hat nicht geklappt: '+(m.error||'unbekannter Fehler'); if(!drop.hidden) renderDrop(); }
+});
 function showToast(title,sub,who,ini2){
   who = who || EMMA;
   toast.innerHTML=`<span class="av" style="background:${who.dept.color}">${ini2||'EK'}</span><span><b>${title}</b><small>${sub}</small></span><span class="acts"><button class="b pri" id="tgo">Ansehen</button><button class="b ghost" id="tx" aria-label="Schließen">×</button></span>`;
