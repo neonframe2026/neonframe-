@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
+import { bildVerkleinern } from '../../../lib/bild-verkleinern'
 
 export async function POST(request) {
   const supabase = createClient(
@@ -13,14 +14,16 @@ export async function POST(request) {
 
   if (!file) return NextResponse.json({ error: 'No file' }, { status: 400 })
 
-  const ext = file.name.split('.').pop()
-  const fileName = `${offerId}-${Date.now()}.${ext}`
   const bytes = await file.arrayBuffer()
-  const buffer = Buffer.from(bytes)
+  // Bild verkleinern (max. 2000 px, JPEG 85) – spart Speicher
+  const klein = await bildVerkleinern(Buffer.from(bytes), file.type)
+  const buffer = klein.buffer
+  const ext = klein.ext || file.name.split('.').pop()
+  const fileName = `${offerId}-${Date.now()}.${ext}`
 
   const { error } = await supabase.storage
     .from('offer-images')
-    .upload(fileName, buffer, { contentType: file.type, upsert: true })
+    .upload(fileName, buffer, { contentType: klein.type || file.type, upsert: true })
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
