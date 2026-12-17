@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { syncOfferShopify } from '../../../lib/shopify-admin'
 import { markupFactor } from '../../../lib/pricing'
+import { bildVerkleinern } from '../../../lib/bild-verkleinern'
 import { logEmail } from '../../../lib/email-log'
 
 export const dynamic = 'force-dynamic'
