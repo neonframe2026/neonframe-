@@ -265,6 +265,17 @@ export default function ZentraleFrame({ offers, setTab, onRefresh, onLogout, mIs
           .finally(loadJo)
       }
       if (e.data?.type === 'nf-alert-dismiss') { alRef.current = alRef.current.filter(x => x.id !== e.data.id); setAl(alRef.current); authHdr().then(h => fetch('/api/make-alert?id=' + encodeURIComponent(e.data.id), { method: 'PATCH', headers: h })).catch(() => {}) }
+      if (e.data?.type === 'nf-alert-retry') {
+        const { id, anfrage } = e.data
+        const back = (ok, error) => ref.current?.contentWindow?.postMessage({ type: 'nf-alert-retry-res', id, ok, error }, window.location.origin)
+        authHdr().then(h => fetch('/api/anfrage?id=' + encodeURIComponent(anfrage), { method: 'PUT', headers: h }).then(async r => {
+          const j = await r.json().catch(() => ({}))
+          if (!r.ok) throw new Error(j.error || 'Fehler ' + r.status)
+          alRef.current = alRef.current.filter(x => x.id !== id); setAl(alRef.current)
+          await fetch('/api/make-alert?id=' + encodeURIComponent(id), { method: 'PATCH', headers: h })
+          back(true)
+        })).catch(err => back(false, err.message))
+      }
       if (e.data?.type === 'nf-dismiss') fetch('/api/agent-tasks?id=' + encodeURIComponent(e.data.id), { method: 'PATCH' }).then(() => {
         tasksRef.current = tasksRef.current.filter(x => x.id !== e.data.id); setTasks(tasksRef.current)
       })
