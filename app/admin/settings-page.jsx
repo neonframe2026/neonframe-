@@ -44,6 +44,12 @@ export default function SettingsPage({ onBack }) {
     catch (e2) { setTncMsg({ ok: false, t: e2.message }) }
     setTncBusy(false)
   }
+  async function autoTnc() {
+    setTncBusy(true); setTncMsg({ ok: true, t: 'Code wird bei TNC angefordert und aus dem Postfach gelesen … (bis zu 1 Minute)' })
+    try { await ek('PUT', { auto: true }); setTncMsg({ ok: true, t: 'Neu angemeldet. Anna kann wieder an TNC senden.' }); loadTnc() }
+    catch (e2) { setTncMsg({ ok: false, t: e2.message }) }
+    setTncBusy(false)
+  }
 
   async function invite(e) {
     e.preventDefault(); setBusy(true); setErr('')
@@ -144,6 +150,8 @@ export default function SettingsPage({ onBack }) {
           {tnc && (tnc.has && tnc.ok !== false
             ? <div className="cs on"><i></i><div><b>Mit TNC-Portal verbunden</b><small>{tnc.checked_at ? 'Zuletzt geprüft ' + when(tnc.checked_at) + ', wird automatisch verlängert' : 'Wird automatisch verlängert'}</small></div></div>
             : <div className="cs off"><i></i><div><b>{tnc.has ? 'Login abgelaufen' : 'Noch nicht verbunden'}</b><small>Bitte den Login unten einmal hinterlegen</small></div></div>)}
+          <button type="button" className="btn" onClick={autoTnc} disabled={tncBusy} style={{ width: '100%' }}>{tncBusy ? 'Bitte warten …' : '↻ Jetzt neu anmelden (Code kommt per Mail)'}</button>
+          <div className="sub" style={{ margin: '-2px 0 4px' }}>Passiert auch automatisch, sobald der Login abläuft. Nur wenn das nicht klappt, gibt es eine Push-Nachricht. Alternativ von Hand am PC:</div>
           <ol>
             <li>Öffne <b>reseller.theneoncompany.shop</b> und melde dich an.</li>
             <li>Drück <b>F12</b>, dann oben <b>Anwendung</b> (Application) → links <b>Cookies</b> → <b>reseller.theneoncompany.shop</b>.</li>
