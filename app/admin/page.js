@@ -811,7 +811,7 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
         <b className="nf-zt" style={{ fontSize: 38 }}>KI-Zentrale</b>
         {open > 0 && <span onClick={() => setTab('zentrale')} title="Offene Benachrichtigungen in der Zentrale" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7, background: '#f5c2421f', border: '1px solid #f5c24266', color: '#ffd666', fontWeight: 800, fontSize: 15, padding: '7px 14px', borderRadius: 99 }}><i style={{ width: 8, height: 8, borderRadius: '50%', background: '#f5c242', display: 'inline-block', animation: 'nfGold 1.4s infinite' }} />{open} offen</span>}
       </div>
-      <div style={{ color: '#86a0c9', fontSize: 16.5 }}>Dein 3D-Büro mit allen Abteilungen und KI-Agenten.</div>
+      <div className="nf-zd" style={{ color: '#86a0c9', fontSize: 16.5 }}>Dein 3D-Büro mit allen Abteilungen und KI-Agenten.</div>
       <div className="nf-h2" style={{ margin: '12px 0' }}>
         {stat('🏭', 'In Produktion', prod, '#f59e0b', 'in_production')}
         {stat('🚚', 'Unterwegs', ship, '#22c55e', 'shipped')}
@@ -842,13 +842,14 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
         .nf-hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:stretch}
         .nf-h2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
         @media(max-width:820px){
-          .nf-home{padding:22px 14px 40px!important}
-          .nf-hh{font-size:28px!important}
-          .nf-hgrid{grid-template-columns:minmax(0,1fr);gap:14px}.nf-hgrid>:first-child{order:2}
-          .nf-zc{padding:22px!important;gap:10px!important}.nf-ze{font-size:38px!important}.nf-zt{font-size:28px!important}
-          .nf-na{padding:20px!important}.nf-nat{font-size:21px!important}
-          .nf-row{padding:16px!important;gap:14px!important}.nf-row>span:first-child{width:48px!important;height:48px!important;font-size:23px!important}.nf-rowt{font-size:18px!important}
-          .nf-h2{gap:10px}.nf-st{padding:12px!important;gap:10px!important}.nf-st>span:first-child{width:38px!important;height:38px!important;font-size:19px!important}.nf-st>span:last-child{display:none}.nf-stn{font-size:24px!important}
+          .nf-home{padding:16px 14px 24px!important}
+          .nf-hh{font-size:24px!important}.nf-hd{font-size:14px!important;margin:2px 0 14px!important}
+          .nf-hgrid{grid-template-columns:minmax(0,1fr);gap:12px}
+          .nf-zc{padding:16px!important;gap:10px!important;border-radius:18px!important}.nf-ze{font-size:32px!important;line-height:1}.nf-zd{font-size:13.5px!important}.nf-zt{font-size:22px!important}
+          .nf-zc>button{padding:13px!important;font-size:15px!important}
+          .nf-na{padding:16px!important;border-radius:16px!important}.nf-nat{font-size:18px!important}.nf-na>div{font-size:13px!important;margin:4px 0 12px!important}.nf-na>button{padding:13px!important;font-size:15px!important}
+          .nf-row{padding:12px 14px!important;gap:12px!important;border-radius:14px!important}.nf-row>span:first-child{width:40px!important;height:40px!important;font-size:20px!important;border-radius:11px!important}.nf-rowt{font-size:16px!important}
+          .nf-h2{gap:10px;margin:2px 0!important}.nf-st{padding:10px 12px!important;gap:10px!important}.nf-st>span:first-child{width:34px!important;height:34px!important;font-size:17px!important}.nf-st>span:last-child{display:none}.nf-stn{font-size:21px!important}
         }
       `}</style>
       <div style={{ background: '#0a0a0a', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: '1px solid #1f2937' }}>
@@ -860,7 +861,7 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
       </div>
       <div className="nf-home" style={{ maxWidth: 1380, margin: '0 auto', padding: '48px 24px 70px' }}>
         <h1 className="nf-hh" style={{ fontSize: 42, fontWeight: 800, margin: 0 }}>{hi}{name ? `, ${name}` : ''} 👋</h1>
-        <div style={{ color: 'var(--text-muted)', fontSize: 17, margin: '6px 0 30px' }}>{today}</div>
+        <div className="nf-hd" style={{ color: 'var(--text-muted)', fontSize: 17, margin: '6px 0 30px' }}>{today}</div>
         <div className="nf-hgrid">{zentrale}{actions}</div>
       </div>
     </>
@@ -1312,7 +1313,7 @@ function MOrderInfo({ o }) {
         {d.url && <a href={d.url} target="_blank" rel="noreferrer" style={lnk}>🛒 Shopify {d.name} ↗</a>}
         {(pay || d.status) && <span style={{ ...lnk, cursor: 'default', ...mTint(d.status === 'PAID' ? '#10b981' : '#f59e0b') }}>{[pay, M_FIN[d.status] || d.status].filter(Boolean).join(' · ')}</span>}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 20, justifyItems: 'center' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '18px 16px', justifyItems: 'start', textAlign: 'left' }}>
         <div>
           <div style={sub}>📦 Lieferadresse</div>
           {ship.length ? <Lines l={ship} /> : <div style={{ ...txt, color: 'var(--text-faint)' }}>Keine Lieferadresse</div>}
@@ -1370,7 +1371,7 @@ function MOrderStatus({ o, onReload }) {
     } catch (e) { setSt('Fehler: ' + e.message) }
   }
   const changed = sel !== cur || (noDate && sel === 1) || (sel >= 0 && date !== ymd(o[M_STEPS[sel][2]])) || (sel >= 2 && trk.trim() !== (o.tracking_number || ''))
-  const inp = { width: '100%', boxSizing: 'border-box', fontSize: 13, padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text)', fontFamily: 'inherit', outline: 'none' }
+  const inp = { width: '100%', minWidth: 0, maxWidth: '100%', display: 'block', boxSizing: 'border-box', fontSize: 13, padding: '10px 12px', minHeight: 42, borderRadius: 10, border: '1px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text)', fontFamily: 'inherit', outline: 'none', textAlign: 'left', WebkitAppearance: 'none', appearance: 'none' }
   return (
     <div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
@@ -1386,10 +1387,10 @@ function MOrderStatus({ o, onReload }) {
         })}
       </div>
       {sel >= 0 && (
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
-          <div style={{ flex: 1, minWidth: 150 }}><MLbl>Datum {M_STEPS[sel][1]}</MLbl><input type="date" value={date} onChange={e => setDate(e.target.value)} disabled={noDate && sel === 1} style={{ ...inp, opacity: noDate && sel === 1 ? .4 : 1 }} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 10, marginTop: 12 }}>
+          <div style={{ minWidth: 0 }}><MLbl>Datum {M_STEPS[sel][1]}</MLbl><input type="date" value={date} onChange={e => setDate(e.target.value)} disabled={noDate && sel === 1} style={{ ...inp, opacity: noDate && sel === 1 ? .4 : 1 }} />
             {sel === 1 && <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginTop: 8, fontSize: 12.5, color: 'var(--text-muted)', cursor: 'pointer' }}><input type="checkbox" checked={noDate} onChange={e => setNoDate(e.target.checked)} />Ohne Datum (TNC trägt es später nach)</label>}</div>
-          {sel >= 2 && <div style={{ flex: 2, minWidth: 200 }}><MLbl>DHL-Sendungsnummer</MLbl><input value={trk} onChange={e => setTrk(e.target.value)} placeholder="z. B. JVGL0627…" style={inp} /></div>}
+          {sel >= 2 && <div style={{ minWidth: 0 }}><MLbl>DHL-Sendungsnummer</MLbl><input value={trk} onChange={e => setTrk(e.target.value)} placeholder="z. B. JVGL0627…" style={inp} /></div>}
         </div>
       )}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
