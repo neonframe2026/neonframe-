@@ -8,6 +8,10 @@ export const metadata = {
 
 export const viewport = {
   themeColor: '#050a17',
+  // iPhone: beim Tippen in ein Feld nicht mehr reinzoomen
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
 }
 
 export default function AdminLayout({ children }) {
