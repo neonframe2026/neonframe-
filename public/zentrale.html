@@ -1290,7 +1290,8 @@ const ekOpen=()=>((DATA.ek&&DATA.ek.open)||[]);
 const EK={}; let ekShow=null;
 const hex2=(h)=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function ekState(r){ if(!EK[r.id]){ const cc=String(r.customerColors||'').split(/,\s*/).map(x=>x.trim()).filter(Boolean).map(x=>(TNC_COLORS.find(c=>c[0].toLowerCase()===x.toLowerCase())||[])[0]).filter(Boolean);
-  EK[r.id]={ colors:new Set(r.kind==='text'?cc:(r.suggest||[])), sug:r.kind!=='text'&&!!(r.suggest||[]).length, note:'', edit:false, busy:false, err:r.error||'', ...r.tncDefaults }; } return EK[r.id]; }
+  const own=r.manual&&cc.length;
+  EK[r.id]={ colors:new Set(r.kind==='text'||own?cc:(r.suggest||[])), sug:r.kind!=='text'&&!own&&!!(r.suggest||[]).length, note:r.manual&&r.backplateColor&&!/transparent/i.test(r.backplateColor)?'Rückwandfarbe: '+r.backplateColor:'', edit:false, busy:false, err:r.error||'', ...r.tncDefaults }; } return EK[r.id]; }
 // Farben aus dem Logo erkennen und passende TNC-Farben vorschlagen
 function ekSuggest(r){ const st=EK[r.id]; const img=new Image(); img.crossOrigin='anonymous';
   img.onload=()=>{ try{ const c=document.createElement('canvas'); const k=Math.min(1,96/Math.max(img.width,img.height)); c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k)); const g=c.getContext('2d'); g.drawImage(img,0,0,c.width,c.height);
@@ -1350,21 +1351,28 @@ function ekLightbox(r){ const w=document.createElement('div'); w.className='eklb
   w.innerHTML=`<div class="bx"><div class="hd"><b>${esc(r.fileName||'neon-vorschau.png')}</b><button class="b" data-x>✕ Schließen</button></div><img src="${esc(r.logo)}" alt=""><div class="ft"><a class="b" href="${esc(r.logo)}" download target="_blank" rel="noopener">Herunterladen</a><a class="b" href="${esc(r.logo)}" target="_blank" rel="noopener">In neuem Tab öffnen</a></div></div>`;
   w.onclick=e=>{ if(e.target===w||e.target.closest('[data-x]')) w.remove(); }; document.body.appendChild(w); }
 // Eigene Anfrage an TNC (von Hand, mit Bild aus Galerie/Ordner)
-const EKN={ open:false, kind:'logo', project:'', width:'', text:'', font:'', file:null, busy:false, err:'' };
-const ekNReset=()=>Object.assign(EKN,{ open:false, kind:'logo', project:'', width:'', text:'', font:'', file:null, busy:false, err:'' });
+const EKN0={ open:false, kind:'Logo', project:'', width:'', text:'', font:'', app:'Innen', plate:'Ausgeschnitten', pcol:'Transparent', colors:[], file:null, busy:false, err:'' };
+const EKN={ ...EKN0, colors:[] };
+const ekNReset=()=>Object.assign(EKN,{ ...EKN0, colors:[] });
 function ekNewForm(){ const n=EKN;
   if(!n.open) return `<button class="b" data-eknew style="width:100%;margin-top:10px;border-style:dashed;color:#c98a00;border-color:rgba(232,177,48,.6)">+ Eigene Anfrage an TNC</button>`;
-  const seg=(v,l)=>`<button type="button" class="b${n.kind===v?' pri':''}" data-eknk="${v}" style="flex:1">${l}</button>`;
+  const seg=(k,list)=>`<div style="display:grid;grid-template-columns:repeat(${list.length},minmax(0,1fr));gap:6px">${list.map(v=>`<button type="button" class="b${n[k]===v?' pri':''}" data-ekns="${k}" data-v="${esc(v)}" style="min-width:0;padding-left:4px;padding-right:4px;justify-content:center;text-align:center">${esc(v)}</button>`).join('')}</div>`;
+  const L=(t)=>`<p class="lbl" style="margin:4px 0 -4px">${t}</p>`;
   const pic=n.file&&n.file.thumb?`<img src="${n.file.thumb}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:8px;background:rgba(0,0,0,.25);flex:none">`:`<span style="font-size:26px;flex:none">${n.file?'📄':'📷'}</span>`;
-  return `<div class="ekit" style="margin-top:10px">
+  const pick=`<div class="ekpick">${TNC_COLORS.map(([c,h])=>`<button type="button" class="${n.colors.includes(c)?'on':''}" data-eknc="${esc(c)}"><i style="background:${h}"></i>${esc(c)}${n.colors.includes(c)?' ✓':''}</button>`).join('')}</div>`;
+  return `<div class="ekit" style="margin-top:10px;grid-template-columns:minmax(0,1fr)">
    <div class="ektop"><div style="min-width:0"><b>Neue Anfrage an TNC</b><small>Danach liegt sie hier zur Freigabe</small></div></div>
-   <label style="display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line-2);border-radius:12px;padding:12px;cursor:pointer;margin:8px 0">${pic}
-    <span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.file?esc(n.file.name):'Bild auswählen'}</b><small class="isub">${n.file?'Antippen zum Ändern':'Galerie, Kamera oder Dateien'}</small></span>
+   <label style="display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line-2);border-radius:12px;padding:12px;cursor:pointer;min-width:0">${pic}
+    <span style="min-width:0;flex:1"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.file?esc(n.file.name):'Bild auswählen'}</b><small class="isub">${n.file?'Antippen zum Ändern':'Galerie, Kamera oder Dateien'}</small></span>
     <input type="file" accept="image/*,application/pdf" data-eknf style="display:none"></label>
-   <p class="lbl">Vorname Kunde (= Projektname)</p><input class="ekin" data-eknv="project" value="${esc(n.project)}" placeholder="z. B. Max">
-   <p class="lbl">Art</p><div style="display:flex;gap:8px">${seg('logo','Logo')}${seg('text','Text')}</div>
-   ${n.kind==='text'?`<p class="lbl">Neon-Text</p><input class="ekin" data-eknv="text" value="${esc(n.text)}"><p class="lbl">Schriftart (optional)</p><input class="ekin" data-eknv="font" value="${esc(n.font)}">`:''}
-   <p class="lbl">Breite in cm (optional)</p><input class="ekin" data-eknv="width" inputmode="numeric" value="${esc(n.width)}" placeholder="leer = kleinstmögliche Größe">
+   ${L('Vorname Kunde (= Projektname)')}<input class="ekin" data-eknv="project" value="${esc(n.project)}" placeholder="z. B. Max">
+   ${L('Art')}${seg('kind',['Logo','Text'])}
+   ${n.kind==='Text'?`${L('Neon-Text')}<input class="ekin" data-eknv="text" value="${esc(n.text)}">${L('Schriftart (optional)')}<input class="ekin" data-eknv="font" value="${esc(n.font)}">`:''}
+   ${L('Neonfarben')}${pick}<small class="isub" style="margin-top:-4px">${n.kind==='Text'?'Mindestens eine Farbe wählen':'Leer lassen = Anna erkennt die Farben aus dem Bild'}</small>
+   ${L('Breite in cm (optional)')}<input class="ekin" data-eknv="width" inputmode="numeric" value="${esc(n.width)}" placeholder="leer = kleinstmögliche Größe">
+   ${L('Anwendung')}${seg('app',['Innen','Draußen'])}
+   ${L('Rückwandform')}${seg('plate',['Ausgeschnitten','Rechteckig','Ohne'])}
+   ${L('Rückwandfarbe')}${seg('pcol',['Transparent','Weiß','Schwarz'])}
    ${n.err?`<div class="ekerr">${esc(n.err)}</div>`:''}
    <div class="iacts"><button class="b ekb gold" data-eknsave ${n.busy?'disabled':''}>${n.busy?'Wird angelegt …':'Anlegen → zur Freigabe'}</button><button class="b ghost" data-eknx ${n.busy?'disabled':''}>Abbrechen</button></div>
   </div>`; }
@@ -1386,14 +1394,16 @@ function ekNewBind(){
   const q=s=>card.querySelector(s), keep=()=>{ const y=card.scrollTop; renderCard(); card.scrollTop=y; };
   const nb=q('[data-eknew]'); if(nb) nb.onclick=()=>{ EKN.open=true; EKN.err=''; keep(); };
   const x=q('[data-eknx]'); if(x) x.onclick=()=>{ ekNReset(); keep(); };
-  card.querySelectorAll('[data-eknk]').forEach(b=>b.onclick=()=>{ EKN.kind=b.dataset.eknk; keep(); });
+  card.querySelectorAll('[data-ekns]').forEach(b=>b.onclick=()=>{ EKN[b.dataset.ekns]=b.dataset.v; keep(); });
+  card.querySelectorAll('[data-eknc]').forEach(b=>b.onclick=()=>{ const c=b.dataset.eknc; EKN.colors=EKN.colors.includes(c)?EKN.colors.filter(z=>z!==c):[...EKN.colors,c]; keep(); });
   card.querySelectorAll('[data-eknv]').forEach(el=>el.oninput=()=>{ EKN[el.dataset.eknv]=el.value; });
   const f=q('[data-eknf]'); if(f) f.onchange=async()=>{ const file=f.files&&f.files[0]; if(!file) return; EKN.err=''; try{ EKN.file=await ekPrep(file); }catch(e){ EKN.err=e.message; } keep(); };
   const s=q('[data-eknsave]'); if(s) s.onclick=()=>{
-    const miss=!EKN.file?'Bitte ein Bild auswählen':!EKN.project.trim()?'Bitte den Vornamen eintragen':EKN.kind==='text'&&!EKN.text.trim()?'Bitte den Neon-Text eintragen':'';
+    const txt=EKN.kind==='Text';
+    const miss=!EKN.file?'Bitte ein Bild auswählen':!EKN.project.trim()?'Bitte den Vornamen eintragen':txt&&!EKN.text.trim()?'Bitte den Neon-Text eintragen':txt&&!EKN.colors.length?'Bitte mindestens eine Neonfarbe wählen':'';
     if(miss){ EKN.err=miss; keep(); return; }
     EKN.busy=true; EKN.err=''; keep();
-    post({ type:'nf-ek', action:'create', id:null, fields:{ kind:EKN.kind, project:EKN.project.trim(), width:EKN.width.trim(), text:EKN.text.trim(), font:EKN.font.trim(), b64:EKN.file.b64, mime:EKN.file.mime, fileName:EKN.file.name } }); };
+    post({ type:'nf-ek', action:'create', id:null, fields:{ kind:txt?'text':'logo', project:EKN.project.trim(), width:EKN.width.trim(), text:EKN.text.trim(), font:EKN.font.trim(), colors:EKN.colors, usage:EKN.app, plate:EKN.plate, plateColor:EKN.pcol, b64:EKN.file.b64, mime:EKN.file.mime, fileName:EKN.file.name } }); };
 }
 function annaBind(){
   ekNewBind();
