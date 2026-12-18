@@ -378,6 +378,20 @@ textarea.ekin{min-height:54px;resize:vertical;line-height:1.45}
 .eklb img{width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:#000;display:block}
 .eklb .ft{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .eklb a.b{text-decoration:none;color:inherit}
+.mseg,.mlist{display:none}
+@media (max-width:760px){
+  .stage.mob .mseg{display:flex;position:absolute;top:10px;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:3;background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:4px;gap:4px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+  .mseg button{flex:1;border:0;background:none;border-radius:9px;padding:9px;font:600 14px var(--body);color:var(--muted);cursor:pointer}
+  .mseg button.on{background:var(--accent);color:#fff}
+  .stage.lmode .mlist{display:grid;position:absolute;inset:62px 0 0 0;z-index:2;overflow-y:auto;align-content:start;gap:8px;padding:2px max(12px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+  .stage.lmode .nav,.stage.lmode .zoom,.stage.lmode .labels{display:none}
+  .stage.cardopen .mseg,.stage.lmode.cardopen .mlist{display:none}
+  .mrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line-2);background:var(--surface);border-radius:14px;padding:12px 14px;color:var(--fg);font:inherit;cursor:pointer}
+  .mrow .mi{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none}.mrow .mi svg{width:20px;height:20px}
+  .mrow .mt{flex:1;min-width:0}.mrow .mt b{display:block;font-size:15px}.mrow .mt small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .mrow .mb{font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;background:rgba(245,194,66,.15);color:#c98a00;border:1px solid rgba(232,177,48,.5)}
+  .mrow .ma{color:var(--muted);font-size:20px;line-height:1}
+}
 </style>
 </head>
 <body>
@@ -410,6 +424,8 @@ textarea.ekin{min-height:54px;resize:vertical;line-height:1.45}
     <div class="hint">Mausrad zum Zoomen · Ziehen zum Drehen · Abteilung, dann Mitarbeiter anklicken</div>
     <div class="zoom"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button></div>
     <div class="nav"><div class="nav-in" id="nav"></div></div>
+    <div class="mseg" id="mseg"><button type="button" data-m="list">☰ Liste</button><button type="button" data-m="3d">🏢 3D-Büro</button></div>
+    <div class="mlist" id="mlist"></div>
     <section class="card" id="card" hidden aria-live="polite"></section>
     <div class="toast" id="toast" hidden></div>
   </div>
@@ -1504,8 +1520,30 @@ function updateBadges(){
   okbar.textContent = DATA.fu ? `● ${DATA.fu.approve.length} ${DATA.fu.approve.length===1?'Rabatt-Mail wartet':'Rabatt-Mails warten'} auf deine Freigabe →` : `● ${n} ${n===1?'Angebot wartet':'Angebote warten'} auf Nachfassen →`; okbar.style.cursor='pointer';
   if (typeof onResize === 'function') requestAnimationFrame(onResize);
   if(!drop.hidden) renderDrop();
+  if(stage.classList.contains('lmode')) renderMList();
 }
 okbar.onclick=()=>{ if (DATA.due.length) openPerson(EMMA) };
+/* ================= Handy: Liste oder 3D-Büro ================= */
+const mseg=document.getElementById('mseg'), mlist=document.getElementById('mlist');
+let MVIEW=(()=>{ try{ return localStorage.getItem('nf_mview')||'list' }catch(e){ return 'list' } })();
+const D_TXT={ angebote:['Angebot wartet auf Freigabe','Angebote warten auf Freigabe'], service:['Antwort wartet','Antworten warten'], creative:['Auftrag in der Warteschlange','Aufträge in der Warteschlange'], strategie:['neuer Bericht','neue Berichte'], einkauf:['Anfrage für TNC bereit','Anfragen für TNC bereit'], followup:['Aufgabe fällig','Aufgaben fällig'] };
+function mCount(d){ const b=d._lbl&&d._lbl.querySelector('.badge'); return b&&!b.hidden?(parseInt(b.textContent,10)||0):0; }
+function renderMList(){
+  const rows=DEPTS.map(d=>({ d, n:mCount(d) })).sort((a,b)=>(b.n>0)-(a.n>0));
+  mlist.innerHTML=rows.map(({d,n})=>{ const t=D_TXT[d.id]||['Aufgabe wartet','Aufgaben warten'];
+    return `<button type="button" class="mrow" data-mid="${d.id}"><span class="mi" style="background:${d.color}22;color:${d.color}">${d.icon}</span><span class="mt"><b>${esc(d.name)}</b><small>${n?n+' '+(n===1?t[0]:t[1]):'Alles erledigt'}</small></span>${n?`<span class="mb">${n}</span>`:''}<span class="ma">›</span></button>`; }).join('');
+  mlist.querySelectorAll('[data-mid]').forEach(b=>b.onclick=()=>focusRoom(b.dataset.mid));
+}
+function applyMView(){
+  const mob=stage.clientWidth<=760;
+  stage.classList.toggle('mob',mob); stage.classList.toggle('lmode',mob&&MVIEW==='list');
+  mseg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===MVIEW));
+  if(mob&&MVIEW==='list') renderMList();
+}
+mseg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ MVIEW=b.dataset.m; try{ localStorage.setItem('nf_mview',MVIEW) }catch(e){} overview(); applyMView(); if(typeof onResize==='function') requestAnimationFrame(onResize); });
+new MutationObserver(()=>stage.classList.toggle('cardopen',!card.hidden)).observe(card,{ attributes:true, attributeFilter:['hidden'] });
+window.addEventListener('resize',applyMView);
+applyMView();
 function renderDrop(){
   const rows=[
     ...offerTasks().map(t=>({p:LISA,c:DEPTS[0].color,i:'LF',t:`Neues Angebot · ${t.name}`,s:'Lisa Fischer · Angebots-Agent'})),
