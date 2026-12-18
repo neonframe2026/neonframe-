@@ -99,7 +99,9 @@ export async function POST(req) {
     const keep = ['wunschtext', 'schriftart', 'neonfarbname', 'breite', 'rueckwandform', 'rueckwandfarbe', 'verwendungszweck', 'projektnotizen', 'whatsapp', 'seite', 'zeitpunkt']
     const data = Object.fromEntries(keep.map(k => [k, b[k] ?? '']))
     data.fileName = b.screenshotFilename || 'neon-vorschau.png'
-    if (kind === 'logo') data.suggestColors = await detectColors(b.screenshotBase64, b.screenshotMime).catch(e => { data.suggestError = e.message; return [] })
+    // Anna nur, wenn keine passende Farbe gewählt wurde
+    const picked = String(b.neonfarbname || '').split(',').map(x => x.trim().replace(/^cold white$/i, 'White')).map(x => COLORS.find(c => c.toLowerCase() === x.toLowerCase())).filter(Boolean)
+    if (kind === 'logo' && !picked.length) data.suggestColors = await detectColors(b.screenshotBase64, b.screenshotMime).catch(e => { data.suggestError = e.message; return [] })
     const { error } = await sb().from('einkauf').insert([{ kind, status: 'open', name: (b.name || '').trim(), email: (b.email || '').trim(), phone: (b.telefon || '').trim(), data, logo_url, preview_url, wall_url }])
     if (error) throw new Error(error.message)
     await sendPush({ title: 'Anna: Neue TNC-Anfrage', body: `${(b.name || 'Kunde').trim().split(/\s+/)[0]} · ${kind === 'logo' ? 'Logo' : 'Text'} · bereit zum Senden an TNC.`, tag: 'ek' }).catch(() => {})
@@ -145,8 +147,9 @@ export async function PATCH(req) {
       const kind = fields.kind === 'text' ? 'text' : 'logo'
       const logo_url = await upload(fields.b64, fields.fileName, fields.mime, 'manuell')
       if (!logo_url) return Response.json({ error: 'Bild ist leer oder beschädigt' }, { status: 400 })
-      const data = { wunschtext: kind === 'text' ? String(fields.text || '').trim() : '', schriftart: kind === 'text' ? String(fields.font || '').trim() : '', breite: String(fields.width || '').trim(), fileName: fields.fileName || 'datei.jpg', manual: true }
-      if (kind === 'logo' && /^data:image\//.test(fields.b64)) data.suggestColors = await detectColors(fields.b64, fields.mime).catch(e => { data.suggestError = e.message; return [] })
+      const colors = (Array.isArray(fields.colors) ? fields.colors : []).map(c => String(c).trim()).filter(Boolean)
+      const data = { wunschtext: kind === 'text' ? String(fields.text || '').trim() : '', schriftart: kind === 'text' ? String(fields.font || '').trim() : '', breite: String(fields.width || '').trim(), neonfarbname: colors.join(', '), verwendungszweck: fields.usage || 'Innen', rueckwandform: fields.plate || 'Ausgeschnitten', rueckwandfarbe: fields.plateColor || 'Transparent', fileName: fields.fileName || 'datei.jpg', manual: true }
+      if (kind === 'logo' && !colors.length && /^data:image\//.test(fields.b64)) data.suggestColors = await detectColors(fields.b64, fields.mime).catch(e => { data.suggestError = e.message; return [] })
       const { data: row, error } = await db.from('einkauf').insert([{ kind, status: 'open', name: project, email: '', phone: '', data, logo_url }]).select('id').single()
       if (error) throw new Error(error.message)
       return Response.json({ success: true, id: row.id })
