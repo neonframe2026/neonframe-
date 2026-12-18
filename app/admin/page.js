@@ -881,6 +881,29 @@ const mAutoWhen = () => {
   return m < 490 ? 'heute um 8:10 Uhr' : 'morgen um 8:10 Uhr'
 }
 const mBought = (o) => ['confirmed', 'in_production', 'shipped', 'delivered'].includes(o.status)
+// Bei TNC gekauft: TNC hat die Zahlung gemeldet (oder die Bestellung ist schon weiter)
+const mTncPaid = (o) => !!o.tnc_paid_at || ['in_production', 'shipped', 'delivered'].includes(o.status)
+const mTncUrl = (o) => { const n = String(o.offer_num || '').trim(); return /^\d{8,}$/.test(n) ? `https://panel.theneoncompany.shop/de/product/${n}` : '' }
+const MTncTag = ({ o }) => {
+  const c = mTncPaid(o) ? '#10b981' : '#f59e0b'
+  return <span style={{ fontSize: 10.5, fontWeight: 800, color: c, border: `1px solid ${c}88`, background: `${c}1a`, borderRadius: 6, padding: '2px 7px', whiteSpace: 'nowrap' }}>{mTncPaid(o) ? '✓ TNC GEKAUFT' : '🛒 BEI TNC KAUFEN'}</span>
+}
+function MTncBox({ o }) {
+  if (!mBought(o)) return null
+  const paid = mTncPaid(o), url = mTncUrl(o), c = paid ? '#10b981' : '#f59e0b'
+  const d = (x, t) => new Date(x).toLocaleString('de-DE', t ? { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' } : { day: '2-digit', month: '2-digit', year: 'numeric' })
+  const sub = paid ? (o.tnc_paid_at ? `am ${d(o.tnc_paid_at, true)} Uhr` : 'TNC bearbeitet die Bestellung') : (mOrderedAt(o) ? `${o.project || 'Kunde'} hat am ${d(mOrderedAt(o))} bestellt` : 'Kunde hat bestellt')
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', background: `${c}14`, border: `1px solid ${c}77`, borderRadius: 12, padding: '12px 14px' }}>
+      <span style={{ fontSize: 20 }}>{paid ? '✅' : '🛒'}</span>
+      <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+        <b style={{ color: c, fontSize: 14 }}>{paid ? 'Bei TNC gekauft' : 'Noch nicht bei TNC gekauft'}</b>
+        <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 3 }}>{sub}{!url && ' · keine TNC-Nummer hinterlegt'}</div>
+      </div>
+      {url && <a href={url} target="_blank" rel="noopener noreferrer" style={{ flex: '1 0 190px', maxWidth: 300, textAlign: 'center', textDecoration: 'none', borderRadius: 10, padding: '11px 16px', fontSize: 13, fontWeight: 800, ...(paid ? { background: 'var(--bg-alt)', color: 'var(--text)', border: '1px solid var(--border)' } : { background: 'linear-gradient(90deg,#f59e0b,#f97316)', color: '#1a0f00' }) }}>{paid ? 'TNC-Bestellung ansehen' : 'Bei TNC bestellen →'}</a>}
+    </div>
+  )
+}
 // Zeitpunkt der Bestellung (Produktions-Mail geht 15 Min. danach raus)
 const mOrderedAt = (o) => o.order_email_sent_at ? new Date(new Date(o.order_email_sent_at).getTime() - 15 * 60000).toISOString() : null
 // Bewertung: erst 3 Tage nach echter Zustellung (nur wenn wirklich zugestellt)
@@ -1507,6 +1530,7 @@ function MDetail({ o, onEdit, onContact, onReview, onDiscount, onDiscReminder, o
         </div>
       </div>
 
+            <MTncBox o={o} />
       {o.mail_pause && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#f59e0b14', border: '1px solid #f59e0b77', color: '#fcd34d', borderRadius: 12, padding: '12px 14px', fontSize: 13 }}>
           <span style={{ fontSize: 20 }}>✋</span>
@@ -1716,7 +1740,7 @@ function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTh
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 4 }}>
                       <MDateTxt o={x} short />
-                      {x.mail_pause ? <span style={{ fontSize: 10.5, fontWeight: 800, color: '#f59e0b', border: '1px solid #f59e0b88', background: '#f59e0b1a', borderRadius: 6, padding: '2px 7px', whiteSpace: 'nowrap' }}>✋ IN BEARBEITUNG</span> : <span style={{ fontSize: 11, color: 'var(--text-faint)', whiteSpace: 'nowrap' }}>{mStatus(x.status).label}</span>}
+                      {mBought(x) ? <MTncTag o={x} /> : x.mail_pause ? <span style={{ fontSize: 10.5, fontWeight: 800, color: '#f59e0b', border: '1px solid #f59e0b88', background: '#f59e0b1a', borderRadius: 6, padding: '2px 7px', whiteSpace: 'nowrap' }}>✋ IN BEARBEITUNG</span> : <span style={{ fontSize: 11, color: 'var(--text-faint)', whiteSpace: 'nowrap' }}>{mStatus(x.status).label}</span>}
                     </div>
                   </div>
                 </div>
