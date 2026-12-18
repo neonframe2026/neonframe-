@@ -842,14 +842,14 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
         .nf-hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:stretch}
         .nf-h2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
         @media(max-width:820px){
-          .nf-home{padding:16px 14px 24px!important}
-          .nf-hh{font-size:24px!important}.nf-hd{font-size:14px!important;margin:2px 0 14px!important}
-          .nf-hgrid{grid-template-columns:minmax(0,1fr);gap:12px}
-          .nf-zc{padding:16px!important;gap:10px!important;border-radius:18px!important}.nf-ze{font-size:32px!important;line-height:1}.nf-zd{font-size:13.5px!important}.nf-zt{font-size:22px!important}
-          .nf-zc>button{padding:13px!important;font-size:15px!important}
-          .nf-na{padding:16px!important;border-radius:16px!important}.nf-nat{font-size:18px!important}.nf-na>div{font-size:13px!important;margin:4px 0 12px!important}.nf-na>button{padding:13px!important;font-size:15px!important}
-          .nf-row{padding:12px 14px!important;gap:12px!important;border-radius:14px!important}.nf-row>span:first-child{width:40px!important;height:40px!important;font-size:20px!important;border-radius:11px!important}.nf-rowt{font-size:16px!important}
-          .nf-h2{gap:10px;margin:2px 0!important}.nf-st{padding:10px 12px!important;gap:10px!important}.nf-st>span:first-child{width:34px!important;height:34px!important;font-size:17px!important}.nf-st>span:last-child{display:none}.nf-stn{font-size:21px!important}
+          .nf-home{padding:20px 14px 28px!important}
+          .nf-hh{font-size:27px!important}.nf-hd{font-size:15px!important;margin:3px 0 18px!important}
+          .nf-hgrid{grid-template-columns:minmax(0,1fr);gap:14px}
+          .nf-zc{padding:20px!important;gap:12px!important;border-radius:20px!important}.nf-ze{font-size:36px!important;line-height:1}.nf-zd{font-size:14.5px!important}.nf-zt{font-size:25px!important}
+          .nf-zc>button{padding:15px!important;font-size:16px!important}
+          .nf-na{padding:18px!important;border-radius:18px!important}.nf-nat{font-size:20px!important}.nf-na>div{font-size:14px!important;margin:5px 0 14px!important}.nf-na>button{padding:15px!important;font-size:16px!important}
+          .nf-row{padding:15px 16px!important;gap:14px!important;border-radius:16px!important}.nf-row>span:first-child{width:46px!important;height:46px!important;font-size:22px!important;border-radius:12px!important}.nf-rowt{font-size:17.5px!important}
+          .nf-h2{gap:10px;margin:2px 0!important}.nf-st{padding:12px 14px!important;gap:12px!important}.nf-st>span:first-child{width:38px!important;height:38px!important;font-size:19px!important}.nf-st>span:last-child{display:none}.nf-stn{font-size:23px!important}
         }
       `}</style>
       <div style={{ background: '#0a0a0a', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: '1px solid #1f2937' }}>
