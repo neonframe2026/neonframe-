@@ -1,5 +1,6 @@
-import { sb, refresh, status, createQuotation, normalizeCookie } from '../../../lib/tnc'
+import { sb, refresh, status, createQuotation, normalizeCookie, autoLogin } from '../../../lib/tnc'
 import { sendPush } from '../../../lib/push'
+import { addAlert } from '../../../lib/alerts'
 
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'
@@ -114,7 +115,14 @@ export async function GET(req) {
     const url = new URL(req.url)
     if (url.searchParams.get('run')) {
       if (!KEY() || url.searchParams.get('key') !== KEY()) return Response.json({ error: 'Falscher Schlüssel' }, { status: 401 })
-      return Response.json(await refresh())
+      // Login verlängern; ist er abgelaufen: selbst neu anmelden (Code kommt per Mail), sonst Push aufs Handy
+      const r = await refresh()
+      if (r.ok) return Response.json(r)
+      try { return Response.json(await autoLogin()) }
+      catch (e) {
+        await addAlert({ kind: 'tnc', title: '⚠️ TNC-Login abgelaufen', body: `Automatische Anmeldung hat nicht geklappt (${e.message}). Zentrale → Einstellungen → TNC-Verbindung → „Jetzt neu anmelden“.` })
+        return Response.json({ ok: false, error: e.message })
+      }
     }
     await user(req)
     const db = sb()
@@ -209,7 +217,12 @@ export async function PATCH(req) {
 export async function PUT(req) {
   try {
     await user(req, true)
-    const { cookie } = await req.json()
+    const { cookie, auto } = await req.json()
+    // „Jetzt neu anmelden“: Code wird angefordert und automatisch aus dem Postfach gelesen
+    if (auto) {
+      try { return Response.json(await autoLogin()) }
+      catch (e) { return Response.json({ error: e.message }, { status: 400 }) }
+    }
     const c = normalizeCookie(cookie)
     if (!c) return Response.json({ error: 'Bitte den Login-Wert einfügen' }, { status: 400 })
     const r = await refresh(c)
