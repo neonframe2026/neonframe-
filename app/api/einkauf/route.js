@@ -77,7 +77,7 @@ function view(r) {
     id: r.id, at: r.created_at, kind: r.kind, status: r.status, tnc: r.tnc_id, sent_at: r.sent_at, error: r.error,
     name: r.name, email: r.email, phone: r.phone, whatsapp: d.whatsapp ?? '', source: d.quelle || '',
     logo: r.logo_url, preview: r.preview_url, wall: r.wall_url,
-    fileName: d.fileName || '',
+    fileName: d.fileName || '', manual: !!d.manual,
     text: d.wunschtext || '', font: d.schriftart || '', customerColors: d.neonfarbname || '',
     width: d.breite || '', backplate: d.rueckwandform || '', backplateColor: d.rueckwandfarbe || '', usage: d.verwendungszweck || '',
     notes: d.projektnotizen || '', suggest: d.suggestColors || [], suggestError: d.suggestError || '',
@@ -137,6 +137,20 @@ export async function PATCH(req) {
     await user(req)
     const { id, action, fields = {} } = await req.json()
     const db = sb()
+    // Eigene Anfrage aus der Zentrale (Bild von Handy/PC) -> landet in „Wartet auf Freigabe“
+    if (action === 'create') {
+      const project = String(fields.project || '').trim()
+      if (!project) return Response.json({ error: 'Bitte den Vornamen eintragen' }, { status: 400 })
+      if (!fields.b64) return Response.json({ error: 'Bitte ein Bild auswählen' }, { status: 400 })
+      const kind = fields.kind === 'text' ? 'text' : 'logo'
+      const logo_url = await upload(fields.b64, fields.fileName, fields.mime, 'manuell')
+      if (!logo_url) return Response.json({ error: 'Bild ist leer oder beschädigt' }, { status: 400 })
+      const data = { wunschtext: kind === 'text' ? String(fields.text || '').trim() : '', schriftart: kind === 'text' ? String(fields.font || '').trim() : '', breite: String(fields.width || '').trim(), fileName: fields.fileName || 'datei.jpg', manual: true }
+      if (kind === 'logo' && /^data:image\//.test(fields.b64)) data.suggestColors = await detectColors(fields.b64, fields.mime).catch(e => { data.suggestError = e.message; return [] })
+      const { data: row, error } = await db.from('einkauf').insert([{ kind, status: 'open', name: project, email: '', phone: '', data, logo_url }]).select('id').single()
+      if (error) throw new Error(error.message)
+      return Response.json({ success: true, id: row.id })
+    }
     const { data: r } = await db.from('einkauf').select('*').eq('id', id).maybeSingle()
     if (!r) return Response.json({ error: 'Anfrage nicht gefunden' }, { status: 404 })
     if (r.status !== 'open') return Response.json({ error: 'Diese Anfrage wurde schon bearbeitet' }, { status: 400 })
