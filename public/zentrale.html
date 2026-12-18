@@ -1316,7 +1316,7 @@ function annaHTML(){
   const sent=(E.sent||[]).length?`<div class="sent">${E.sent.map(r=>`<div class="item" style="grid-template-columns:20px 1fr auto;display:grid;align-items:center;gap:9px;padding:8px 10px"><span class="fic ok">✓</span><span><b>${esc(r.tncDefaults.project)}</b><small class="isub" style="display:block;font-family:var(--mono)">TNC ${esc(r.tnc)}</small></span><time class="isub">${esc(ago(r.sent_at))}</time></div>`).join('')}</div>`:'<p class="isub">Noch nichts gesendet.</p>';
   return `${conn}
    <div><div class="preph"><p class="lbl">Wartet auf Freigabe</p>${open.length?`<span class="tag-ready" style="color:#c98a00;border-color:rgba(232,177,48,.5)">${open.length} bereit</span>`:''}</div>
-   ${open.length?`<div class="items">${items}</div>`:'<p class="isub">Keine neuen Anfragen. Neue Konfigurator-Anfragen erscheinen hier automatisch.</p>'}</div>
+   ${open.length?`<div class="items">${items}</div>`:'<p class="isub">Keine neuen Anfragen. Neue Konfigurator-Anfragen erscheinen hier automatisch.</p>'}${ekNewForm()}</div>
    <div><p class="lbl">Zuletzt an TNC gesendet</p>${sent}</div>`;
 }
 function ekMini(r){ const st=ekState(r); return `<div class="ekmini"><span class="ektyp${r.kind==='text'?' t':''}" style="margin:0">${r.kind==='logo'?'Logo':'Text'}</span><div><b>${esc(st.project)}</b><small>${r.kind==='text'?esc('„'+r.text+'“ · '+(r.font||'')):esc(r.width||'')} · ${esc(ago(r.at))}</small></div><button class="b" data-ekshow="${r.id}">Ansehen</button></div>`; }
@@ -1328,7 +1328,7 @@ function ekFull(r,on){ const st=ekState(r);
   const pick=`<div class="ekpick">${TNC_COLORS.map(([n,h])=>`<button type="button" class="${st.colors.has(n)?'on':''}" data-ekc="${esc(n)}"><i style="background:${h}"></i>${esc(n)}${st.colors.has(n)?' ✓':''}</button>`).join('')}</div>`;
   const info=[r.source?`Kam per <b>${esc(r.source)}</b>${r.email?'':' · E-Mail fehlt noch'}`:'', r.kind==='text'&&r.text?`Text: „${esc(r.text)}“`:'', r.kind==='text'&&r.font?`Schrift: ${esc(r.font)}`:'', r.backplateColor&&!/transparent/i.test(r.backplateColor)?`Rückwandfarbe laut Kunde: ${esc(r.backplateColor)}`:'', r.notes?`Projektnotiz vom Kunden: ${esc(r.notes)}`:''].filter(Boolean);
   return `<div class="ekit">
-   <div class="ektop"><div style="min-width:0"><b>${esc(st.project)}</b><small>${esc(ago(r.at))} aus dem Konfigurator</small></div><span class="ektyp${r.kind==='text'?' t':''}">${r.kind==='logo'?'Logo':'Text'}</span></div>
+   <div class="ektop"><div style="min-width:0"><b>${esc(st.project)}</b><small>${esc(ago(r.at))} ${r.manual?'von dir angelegt':'aus dem Konfigurator'}</small></div><span class="ektyp${r.kind==='text'?' t':''}">${r.kind==='logo'?'Logo':'Text'}</span></div>
    <div class="ekcust">Kunde (bleibt bei dir, geht nicht an TNC): <b>${esc(r.name||'')}</b>${r.email?' · '+esc(r.email):''}${r.phone?' · '+esc(r.phone):''}${r.phone?` · WhatsApp: <b>${/^(ja|yes|true|1|on)$/i.test(String(r.whatsapp||'').trim())?'Ja':'Nein'}</b>`:''}${info.length?'<br>'+info.join('<br>'):''}</div>
    <div class="ektnc"><h4>So geht die Anfrage an TNC raus <small>alles prüfen, dann senden</small></h4>
     ${row('Projektname',st.edit?inp('project'):`<b>${esc(st.project)}</b>`)}
@@ -1349,7 +1349,54 @@ function ekFull(r,on){ const st=ekState(r);
 function ekLightbox(r){ const w=document.createElement('div'); w.className='eklb';
   w.innerHTML=`<div class="bx"><div class="hd"><b>${esc(r.fileName||'neon-vorschau.png')}</b><button class="b" data-x>✕ Schließen</button></div><img src="${esc(r.logo)}" alt=""><div class="ft"><a class="b" href="${esc(r.logo)}" download target="_blank" rel="noopener">Herunterladen</a><a class="b" href="${esc(r.logo)}" target="_blank" rel="noopener">In neuem Tab öffnen</a></div></div>`;
   w.onclick=e=>{ if(e.target===w||e.target.closest('[data-x]')) w.remove(); }; document.body.appendChild(w); }
+// Eigene Anfrage an TNC (von Hand, mit Bild aus Galerie/Ordner)
+const EKN={ open:false, kind:'logo', project:'', width:'', text:'', font:'', file:null, busy:false, err:'' };
+const ekNReset=()=>Object.assign(EKN,{ open:false, kind:'logo', project:'', width:'', text:'', font:'', file:null, busy:false, err:'' });
+function ekNewForm(){ const n=EKN;
+  if(!n.open) return `<button class="b" data-eknew style="width:100%;margin-top:10px;border-style:dashed;color:#c98a00;border-color:rgba(232,177,48,.6)">+ Eigene Anfrage an TNC</button>`;
+  const seg=(v,l)=>`<button type="button" class="b${n.kind===v?' pri':''}" data-eknk="${v}" style="flex:1">${l}</button>`;
+  const pic=n.file&&n.file.thumb?`<img src="${n.file.thumb}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:8px;background:rgba(0,0,0,.25);flex:none">`:`<span style="font-size:26px;flex:none">${n.file?'📄':'📷'}</span>`;
+  return `<div class="ekit" style="margin-top:10px">
+   <div class="ektop"><div style="min-width:0"><b>Neue Anfrage an TNC</b><small>Danach liegt sie hier zur Freigabe</small></div></div>
+   <label style="display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line-2);border-radius:12px;padding:12px;cursor:pointer;margin:8px 0">${pic}
+    <span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.file?esc(n.file.name):'Bild auswählen'}</b><small class="isub">${n.file?'Antippen zum Ändern':'Galerie, Kamera oder Dateien'}</small></span>
+    <input type="file" accept="image/*,application/pdf" data-eknf style="display:none"></label>
+   <p class="lbl">Vorname Kunde (= Projektname)</p><input class="ekin" data-eknv="project" value="${esc(n.project)}" placeholder="z. B. Max">
+   <p class="lbl">Art</p><div style="display:flex;gap:8px">${seg('logo','Logo')}${seg('text','Text')}</div>
+   ${n.kind==='text'?`<p class="lbl">Neon-Text</p><input class="ekin" data-eknv="text" value="${esc(n.text)}"><p class="lbl">Schriftart (optional)</p><input class="ekin" data-eknv="font" value="${esc(n.font)}">`:''}
+   <p class="lbl">Breite in cm (optional)</p><input class="ekin" data-eknv="width" inputmode="numeric" value="${esc(n.width)}" placeholder="leer = kleinstmögliche Größe">
+   ${n.err?`<div class="ekerr">${esc(n.err)}</div>`:''}
+   <div class="iacts"><button class="b ekb gold" data-eknsave ${n.busy?'disabled':''}>${n.busy?'Wird angelegt …':'Anlegen → zur Freigabe'}</button><button class="b ghost" data-eknx ${n.busy?'disabled':''}>Abbrechen</button></div>
+  </div>`; }
+const ekRead=(file)=>new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>no(new Error('Datei konnte nicht gelesen werden')); r.readAsDataURL(file); });
+// Großes Foto vorher verkleinern (max. 2000 px, JPEG), sonst lehnt der Server es ab
+async function ekPrep(file){
+  const name=file.name||'bild.jpg', type=file.type||'', small=file.size<2.5e6;
+  const raw=await ekRead(file);
+  if(type==='application/pdf'){ if(!small) throw new Error('PDF ist zu groß (max. 2,5 MB). Bitte ein Bild nehmen.'); return { name, mime:type, b64:raw, thumb:'' }; }
+  const img=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error('Bildformat wird nicht unterstützt. Bitte JPG oder PNG wählen.')); i.src=raw; });
+  const k=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));
+  if(k===1&&small&&/png|jpe?g/i.test(type)) return { name, mime:type, b64:raw, thumb:raw };
+  const c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+  const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+  const b64=c.toDataURL('image/jpeg',.85);
+  return { name:name.replace(/\.[^.]+$/,'')+'.jpg', mime:'image/jpeg', b64, thumb:b64 };
+}
+function ekNewBind(){
+  const q=s=>card.querySelector(s), keep=()=>{ const y=card.scrollTop; renderCard(); card.scrollTop=y; };
+  const nb=q('[data-eknew]'); if(nb) nb.onclick=()=>{ EKN.open=true; EKN.err=''; keep(); };
+  const x=q('[data-eknx]'); if(x) x.onclick=()=>{ ekNReset(); keep(); };
+  card.querySelectorAll('[data-eknk]').forEach(b=>b.onclick=()=>{ EKN.kind=b.dataset.eknk; keep(); });
+  card.querySelectorAll('[data-eknv]').forEach(el=>el.oninput=()=>{ EKN[el.dataset.eknv]=el.value; });
+  const f=q('[data-eknf]'); if(f) f.onchange=async()=>{ const file=f.files&&f.files[0]; if(!file) return; EKN.err=''; try{ EKN.file=await ekPrep(file); }catch(e){ EKN.err=e.message; } keep(); };
+  const s=q('[data-eknsave]'); if(s) s.onclick=()=>{
+    const miss=!EKN.file?'Bitte ein Bild auswählen':!EKN.project.trim()?'Bitte den Vornamen eintragen':EKN.kind==='text'&&!EKN.text.trim()?'Bitte den Neon-Text eintragen':'';
+    if(miss){ EKN.err=miss; keep(); return; }
+    EKN.busy=true; EKN.err=''; keep();
+    post({ type:'nf-ek', action:'create', id:null, fields:{ kind:EKN.kind, project:EKN.project.trim(), width:EKN.width.trim(), text:EKN.text.trim(), font:EKN.font.trim(), b64:EKN.file.b64, mime:EKN.file.mime, fileName:EKN.file.name } }); };
+}
 function annaBind(){
+  ekNewBind();
   const find=id=>ekOpen().find(x=>x.id===id);
   card.querySelectorAll('[data-ekshow]').forEach(b=>b.onclick=()=>{ ekShow=b.dataset.ekshow; renderCard(); });
   card.querySelectorAll('[data-eklb]').forEach(b=>b.onclick=()=>{ const r=find(b.dataset.eklb); if(r) ekLightbox(r); });
@@ -1364,7 +1411,9 @@ function annaBind(){
     post({ type:'nf-ek', action:'send', id, fields:{ colors:[...st.colors], note:st.note, size:st.size, application:st.application, backplate:st.backplate, project:st.project } }); });
 }
 // Ergebnis vom Senden (kommt von der Admin-Seite)
-window.addEventListener('message',e=>{ const m=e.data||{}; if(m.type!=='nf-ek-res') return; const st=EK[m.id];
+window.addEventListener('message',e=>{ const m=e.data||{}; if(m.type!=='nf-ek-res') return;
+  if(m.action==='create'){ if(m.ok){ ekNReset(); ekShow=null; } else { EKN.busy=false; EKN.err=m.error||'Fehler beim Anlegen'; } if(openP===ANNA) renderCard(); return; }
+  const st=EK[m.id];
   if(m.action==='detect'){ if(st){ st.det=false; if(m.ok&&m.colors&&m.colors.length&&!st.touched){ st.colors=new Set(m.colors); st.sug=true; } else if(!m.ok) st.detErr=m.error||'Fehler'; } if(openP===ANNA){ const y=card.scrollTop; renderCard(); card.scrollTop=y; } return; } if(st){ st.busy=false; st.err=m.error||''; }
    if(openP===ANNA) renderCard(); });
 function renderCard(){
