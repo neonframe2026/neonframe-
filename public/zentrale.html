@@ -286,13 +286,14 @@ html.dark .tt .moon{opacity:1;transform:none}
 .umenu button.mi{justify-content:flex-start}.umenu .mi svg{width:17px;height:17px;flex:none}
 .umenu .mi:hover{background:var(--surface-2)}.umenu .mi.red{color:#ef4444}html.dark .umenu .mi.red{color:#f87171}
 .umenu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
-.umenu .mo{display:none}.umenu .g{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:7px}
+.umenu .mo{display:none}.umenu .uh small.urole2{display:none}.umenu .g{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:7px}
 @media (max-width:760px){
   .stats,.dk,.user .ut,.user .chev,.wm small{display:none!important}
   .user{padding:0;border:0}
   .wm{font-size:18px}.logo img{width:30px;height:30px}
   .umenu{left:8px;right:8px;width:auto;top:56px}
   .umenu .mo{display:block}.umenu .mo .mi{cursor:default}
+  .umenu .uh small.urole2{display:block;font-weight:600;color:#7fc4ff;margin-top:2px}.umenu .uh small.urole2.adm{color:#f87171}
   .nav{bottom:30px!important}.nav button{padding:9px 13px!important;font-size:13.5px!important}
   .nav-in{border-radius:14px!important;padding:5px!important}
   .zoom{bottom:96px!important}
@@ -407,7 +408,7 @@ textarea.ekin{min-height:54px;resize:vertical;line-height:1.45}
     <button class="bell ib" id="bell" aria-label="Freigaben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="n" id="bellN"></span></button>
     <button class="user" id="userBtn" type="button"><span class="av" id="uav">··</span><span class="ut"><b id="uname">Konto</b><small id="urole"></small></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
     <div class="umenu" id="umenu" hidden>
-      <div class="uh"><span class="av" id="uav2">··</span><div><b id="uname2">Konto</b><small id="umail"></small></div></div>
+      <div class="uh"><span class="av" id="uav2">··</span><div><b id="uname2">Konto</b><small id="umail"></small><small id="urole2" class="urole2"></small></div></div>
       <div class="mo"><div class="mi" id="mAg"><span><i class="g"></i><b id="mAgN">0</b> Agenten aktiv</span></div></div>
       <hr>
       <div class="mi" id="mTest" style="cursor:pointer"><span style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;flex:none"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/></svg>Testmodus</span><span class="sw" id="testBtn2"><span class="tr"></span></span></div>
@@ -1008,7 +1009,7 @@ umenu.addEventListener('click',e=>e.stopPropagation()); document.addEventListene
 function renderUser(u){ if(!u) return; const ini2=(u.name||u.email||'?').split(/[ @.]/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('');
   ['uav','uav2'].forEach(id=>document.getElementById(id).textContent=ini2);
   document.getElementById('uname').textContent=(u.name||u.email||'').split(' ')[0]; document.getElementById('uname2').textContent=u.name||u.email||'';
-  document.getElementById('umail').textContent=u.email||''; const adm=u.role==='admin';
+  document.getElementById('umail').textContent=u.email||''; const adm=u.role==='admin'; const r2=document.getElementById('urole2'); r2.textContent=adm?'Administrator':'Mitarbeiter'; r2.classList.toggle('adm',adm);
   document.getElementById('urole').textContent=adm?'Administrator':'Mitarbeiter'; document.getElementById('urole').classList.toggle('adm',adm); document.getElementById('setBtn').hidden=false; document.documentElement.classList.toggle('staff',!adm); }
 // Testmodus (nur in diesem Browser): alle Mails jederzeit manuell sendbar, Zeitsperren aus
 (()=>{ let on=false; try{ on=localStorage.getItem('nf_test_mode')==='1' }catch(e){}
