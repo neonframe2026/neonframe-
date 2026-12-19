@@ -134,6 +134,7 @@ function ThemeVars() {
       }
       .nf-back { display: none; }
       .nf-sz-l { display: none; }
+      .nf-admin[data-theme='dark'], .nf-admin[data-theme='dark'] * { color-scheme:dark; scrollbar-color:#2b3548 transparent; }
       .nf-admin[data-theme='dark'] { --bg:#0b0f17; --bg-alt:#111723; --panel:#141a26; --border:#232c3d; --text:#e9eef7; --text-muted:#8b97ad; --text-faint:#6b778c; --input-bg:#182031; --email-bg:#132732; --email-border:#3a7ca844; }
     `}</style>
   )
@@ -1790,7 +1791,7 @@ function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTh
       </div>
 
       <div className="nf-mwrap" data-open={open ? '1' : '0'} style={{ flex: 1, display: 'flex', minHeight: 0 }}>
-        <div className="nf-mlist" style={{ width: 400, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', background: 'var(--panel)', flexShrink: 0 }}>
+        <div className="nf-mlist" style={{ width: 400, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', background: 'var(--bg)', flexShrink: 0 }}>
           <div style={{ padding: 16, borderBottom: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontWeight: 800, fontSize: 18 }}>Alle Angebote <span style={{ fontSize: 13, color: 'var(--text-faint)', fontWeight: 500 }}>({offers.length})</span></span>
