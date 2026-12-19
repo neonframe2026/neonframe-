@@ -48,7 +48,7 @@ export async function GET(request) {
     for (const o of done || []) {
       const open = ['offer_sent', 'recontacted', 'discount_offered', 'discount_reminded'].includes(o.status)
       const expired = open && o.valid_until && o.valid_until < today
-      if (o.status === 'unsubscribed' || expired || o.status === 'delivered') {
+      if (o.status === 'unsubscribed' || expired) {
         await removeOfferShopify(o)
         await supabase.from('offers').update({ shopify_product_id: null, shopify_variant_id: null, ...(o.status === 'delivered' ? {} : { shopify_draft_id: null }) }).eq('id', o.id)
         cleaned.push(o.id)
