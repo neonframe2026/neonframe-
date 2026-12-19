@@ -748,6 +748,53 @@ function HomeBtn({ c }) {
     : <button className="nf-b" onClick={c.onClick} style={s}>{c.btn}</button>
 }
 
+// Kopfzeile rechts wie in der Zentrale: Aktualisieren, Glocke, Benutzer-Menü
+function HeadUser({ setTab, onLogout }) {
+  const [u, setU] = useState(null)
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  useEffect(() => {
+    authClient()?.auth.getUser().then(({ data }) => {
+      const x = data?.user; if (!x) return
+      const m = x.app_metadata || {}, um = x.user_metadata || {}
+      setU({ email: x.email, name: String(um.name || m.name || '').trim(), admin: m.role === 'admin' })
+    }).catch(() => {})
+  }, [])
+  useEffect(() => {
+    if (!open) return
+    const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }
+    document.addEventListener('mousedown', h); document.addEventListener('touchstart', h)
+    return () => { document.removeEventListener('mousedown', h); document.removeEventListener('touchstart', h) }
+  }, [open])
+  const name = u?.name || 'Konto', ini = (name.split(' ').map(w => w[0]).join('').slice(0, 2) || '··').toUpperCase()
+  const ico = (d) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+  const av = { width: 34, height: 34, borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg,#3aa8ff,#6b5cff)', color: '#fff', fontSize: 12.5, fontWeight: 800, flex: 'none' }
+  const mi = { display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', background: 'none', border: 0, color: '#e9eef7', padding: '10px 10px', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
+  return (
+    <div ref={ref} style={{ display: 'flex', gap: 8, alignItems: 'center', position: 'relative' }}>
+      <style>{'.nf-hb{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid #283246;background:#151b27;color:#e9eef7;cursor:pointer;transition:border-color .15s}.nf-hb:hover,.nf-hu:hover,.nf-hu.on{border-color:#2f6bff}.nf-hu{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px 0 5px;border-radius:999px;border:1px solid #283246;background:#151b27;color:#e9eef7;cursor:pointer;font-family:inherit;transition:border-color .15s}.nf-hm button:hover{background:#182031!important}@media(max-width:600px){.nf-hu .t,.nf-hu .c{display:none}.nf-hu{padding:0 4px}}'}</style>
+      <button type="button" className="nf-hb" title="Aktualisieren" aria-label="Aktualisieren" onClick={() => window.location.reload()}>{ico(<><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></>)}</button>
+      <button type="button" className="nf-hb" title="Freigaben in der Zentrale" aria-label="Freigaben" onClick={() => setTab('zentrale')}>{ico(<><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></>)}</button>
+      <button type="button" className={'nf-hu' + (open ? ' on' : '')} onClick={() => setOpen(o => !o)}>
+        <span style={av}>{ini}</span>
+        <span className="t" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.15 }}><b style={{ fontSize: 14 }}>{name.split(' ')[0]}</b><small style={{ fontSize: 11.5, color: '#3aa8ff', fontWeight: 600 }}>{u ? (u.admin ? 'Administrator' : 'Mitarbeiter') : ''}</small></span>
+        <span className="c" style={{ color: '#8b97ad', display: 'grid' }}>{ico(<path d="M6 9l6 6 6-6" />)}</span>
+      </button>
+      {open && (
+        <div className="nf-hm" style={{ position: 'absolute', right: 0, top: 52, width: 260, background: '#141a26', border: '1px solid #2b3548', borderRadius: 14, padding: 8, boxShadow: '0 18px 40px rgba(0,0,0,.45)', zIndex: 50 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px 12px', borderBottom: '1px solid #232c3d', marginBottom: 6 }}>
+            <span style={av}>{ini}</span>
+            <span style={{ minWidth: 0 }}><b style={{ display: 'block', fontSize: 14, color: '#e9eef7' }}>{name}</b><small style={{ display: 'block', fontSize: 12, color: '#8b97ad', overflow: 'hidden', textOverflow: 'ellipsis' }}>{u?.email || ''}</small></span>
+          </div>
+          <button type="button" style={mi} onClick={() => { setOpen(false); setTab('wissen') }}>{ico(<><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></>)}Wissen</button>
+          {u?.admin && <button type="button" style={mi} onClick={() => { setOpen(false); setTab('settings') }}>{ico(<><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></>)}Einstellungen</button>}
+          <div style={{ height: 1, background: '#232c3d', margin: '6px 0' }} />
+          <button type="button" style={{ ...mi, color: '#f87171' }} onClick={() => { setOpen(false); onLogout() }}>{ico(<><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5M21 12H9" /></>)}Abmelden</button>
+        </div>
+      )}
+    </div>
+  )
+}
 function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogout }) {
   // Name des eingeloggten Benutzers für die Begrüßung
   const [name, setName] = useState('')
@@ -858,10 +905,7 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
       <div style={{ position: 'relative', background: '#0a0a0a', height: 68, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: '1px solid #1f2937' }}>
         <style>{'.nf-logo{height:48px;width:auto;display:block}@media(max-width:899px){.nf-logo{height:42px}}'}</style>
         <img className="nf-logo" src="/neonframe-logo.png" alt="NeonFrame" />
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <ThemeToggle theme={theme} onToggle={toggleTheme} />
-          <button className="nf-logout" onClick={onLogout} style={{ background: 'transparent', border: '1px solid #2b2e36', color: '#9ca3af', borderRadius: 8, padding: '8px 14px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>Abmelden</button>
-        </div>
+        <HeadUser setTab={setTab} onLogout={onLogout} />
       </div>
       <div className="nf-home" style={{ maxWidth: 1380, margin: '0 auto', padding: '48px 24px 70px' }}>
         <h1 className="nf-hh" style={{ fontSize: 42, fontWeight: 800, margin: 0 }}>{hi}{name ? `, ${name}` : ''} 👋</h1>
@@ -1731,10 +1775,7 @@ function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTh
             {due > 0 && <span style={{ position: 'absolute', top: -7, right: -9, background: '#dc2626', color: '#fff', borderRadius: 10, minWidth: 18, height: 18, fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 4px' }}>{due}</span>}
           </button>
         </div>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <ThemeToggle theme={theme} onToggle={toggleTheme} />
-          <button className="nf-logout" onClick={onLogout} style={{ background: 'transparent', border: '1px solid #2b2e36', color: '#9ca3af', borderRadius: 8, padding: '8px 14px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>Abmelden</button>
-        </div>
+        <HeadUser setTab={setTab} onLogout={onLogout} />
       </div>
 
       <div className="nf-mwrap" data-open={open ? '1' : '0'} style={{ flex: 1, display: 'flex', minHeight: 0 }}>
@@ -2262,10 +2303,7 @@ function CreatePage(p) {
             {red > 0 && <span style={{ position: 'absolute', top: -6, right: -8, background: '#dc2626', color: '#fff', borderRadius: 10, minWidth: 18, height: 18, fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 4px', lineHeight: 1 }}>{red}</span>}
           </button>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <ThemeToggle theme={theme} onToggle={toggleTheme} />
-          <button className="nf-logout" onClick={onLogout} style={{ background: 'transparent', border: '1px solid #2b2e36', color: '#9ca3af', borderRadius: 8, padding: '8px 14px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>Abmelden</button>
-        </div>
+        <HeadUser setTab={setTab} onLogout={onLogout} />
       </div>
 
       <div className="np-grid">
