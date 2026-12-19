@@ -852,10 +852,10 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
   const today = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
   const goManage = (st) => { setManageStatus(st || ''); setTab('manage') }
 
-  const stat = (icon, label, n, c, st) => (
+  const stat = (icon, label, n, c, st, short) => (
     <button className="nf-h nf-st" onClick={() => goManage(st)} title={`Alle Angebote mit Status „${label}“`} style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 14, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', fontFamily: 'inherit', color: 'var(--text)', textAlign: 'left', width: '100%', minWidth: 0 }}>
       <span style={{ width: 44, height: 44, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 21, background: c + '22', border: `1px solid ${c}55`, flexShrink: 0 }}>{icon}</span>
-      <span style={{ flex: 1, minWidth: 0 }}><span className="nf-stl" style={{ display: 'block', color: 'var(--text-muted)', fontSize: 11.5, textTransform: 'uppercase', letterSpacing: '.05em', lineHeight: 1.25 }}>{label}</span><b className="nf-stn" style={{ fontSize: 28 }}>{n}</b></span>
+      <span style={{ flex: 1, minWidth: 0 }}><span className="nf-stl" style={{ display: 'block', color: 'var(--text-muted)', fontSize: 11.5, textTransform: 'uppercase', letterSpacing: '.05em', lineHeight: 1.25 }}>{short ? <><span className="nf-lg">{label}</span><span className="nf-sm" style={{ display: 'none' }}>{short}</span></> : label}</span><b className="nf-stn" style={{ fontSize: 28 }}>{n}</b></span>
       <span style={{ color: c, fontSize: 22 }}>→</span>
     </button>
   )
@@ -878,7 +878,7 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
       <div className="nf-zd" style={{ color: '#86a0c9', fontSize: 16.5 }}>Dein 3D-Büro mit allen Abteilungen und KI-Agenten.</div>
       <div className="nf-h2" style={{ margin: '12px 0' }}>
         {stat('🛒', 'Bestellt', ord, '#3aa8ff', 'confirmed')}
-        {stat('🏭', 'In Produktion', prod, '#f59e0b', 'in_production')}
+        {stat('🏭', 'In Produktion', prod, '#f59e0b', 'in_production', 'Produktion')}
         {stat('🚚', 'Unterwegs', ship, '#22c55e', 'shipped')}
       </div>
       <button className="nf-h" onClick={() => setTab('zentrale')} style={{ ...btn, marginTop: 'auto', background: 'linear-gradient(90deg,#3a7bff,#6d4dff)' }}>Zentrale öffnen →</button>
@@ -914,7 +914,7 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
           .nf-zc>button{padding:15px!important;font-size:16px!important}
           .nf-na{padding:18px!important;border-radius:18px!important}.nf-nat{font-size:20px!important}.nf-na>div{font-size:14px!important;margin:5px 0 14px!important}.nf-na>button{padding:15px!important;font-size:16px!important}
           .nf-row{padding:15px 16px!important;gap:14px!important;border-radius:16px!important}.nf-row>span:first-child{width:46px!important;height:46px!important;font-size:22px!important;border-radius:12px!important}.nf-rowt{font-size:17.5px!important}
-          .nf-h2{gap:8px;margin:2px 0!important}.nf-st{padding:10px 8px!important;gap:7px!important;border-radius:12px!important}.nf-st>span:first-child{width:30px!important;height:30px!important;font-size:15px!important;border-radius:9px!important}.nf-st>span:last-child{display:none}.nf-stl{font-size:9.5px!important;letter-spacing:0!important}.nf-stn{font-size:20px!important}
+          .nf-h2{gap:8px;margin:2px 0!important}.nf-st{padding:10px 8px!important;gap:7px!important;border-radius:12px!important}.nf-st>span:first-child{width:30px!important;height:30px!important;font-size:15px!important;border-radius:9px!important}.nf-st>span:last-child{display:none}.nf-stl{font-size:9.5px!important;letter-spacing:0!important}.nf-lg{display:none!important}.nf-sm{display:inline!important}.nf-stn{font-size:20px!important}
         }
       `}</style>
       <div style={{ position: 'relative', background: 'var(--bg)', height: 68, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: '1px solid var(--border)' }}>
