@@ -908,7 +908,7 @@ function MTncAddr({ o }) {
           <span style={{ display: 'block', fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{String(v).trim()}</span>
         </button>
       ))}
-      <div style={{ gridColumn: '1 / -1', fontSize: 11.5, color: 'var(--text-muted)' }}>📱 iPhone-Tipp: Öffnet sich TNC in der App, unten rechts auf das Safari-Symbol tippen. Dann zwischen Safari und Zentrale wechseln.</div>
+update offers set tnc_paid_at = '2026-12-19 16:08:00+00' where offer_num = '13330093590';
     </div>
   )
 }
