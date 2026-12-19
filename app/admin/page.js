@@ -1017,16 +1017,18 @@ const M_KINDS = {
 
 function MCSS() {
   return <style>{`
-    .nf-mb{transition:transform .15s,box-shadow .15s,filter .15s}
-    .nf-mb:hover{transform:translateY(-1px);box-shadow:0 0 9px ${M_NEON}30;filter:brightness(1.05)}
-        .nf-mb:active{transform:scale(.95);box-shadow:none;filter:none;transition:transform .05s}
+    .nf-mb{transition:border-color .15s,background .15s,color .15s,filter .15s}
+    .nf-mb:hover{border-color:#2f6bff!important;color:var(--text)!important}
+    .nf-mb.neon:hover{border-color:${M_NEON}!important;color:#0a0a0a!important;filter:brightness(1.1)}
+    .nf-mb.del:hover,.nf-mb.red:hover{border-color:#f87171!important;background:rgba(239,68,68,.22)!important;color:#fca5a5!important}
+    .nf-mb:active{transform:scale(.96);transition:transform .05s}
     .nf-i{position:relative;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;font-size:10px;font-weight:800;cursor:help;margin-left:6px}
     .nf-tip{display:none;position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:280px;background:#111;color:#fff;font-size:12px;font-weight:500;line-height:1.5;padding:8px 10px;border-radius:8px;z-index:60;text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.35)}
     .nf-i:hover .nf-tip{display:block}
   `}</style>
 }
 function MB({ children, kind = 'outline', onClick, small, title, style }) {
-  return <button type="button" className="nf-mb" title={title} onClick={onClick} style={{ borderRadius: 10, padding: small ? '5px 10px' : '11px 14px', fontSize: small ? 11 : 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', ...M_KINDS[kind], ...style }}>{children}</button>
+  return <button type="button" className={'nf-mb ' + kind} title={title} onClick={onClick} style={{ borderRadius: 10, padding: small ? '5px 10px' : '11px 14px', fontSize: small ? 11 : 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', ...M_KINDS[kind], ...style }}>{children}</button>
 }
 const MLbl = ({ children, style }) => <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.08em', color: 'var(--text-faint)', marginBottom: 8, ...style }}>{children}</div>
 const MCard = ({ title, children }) => <div style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 16, padding: 20 }}>{title && <MLbl>{title}</MLbl>}{children}</div>
@@ -1214,7 +1216,7 @@ function MTimeline({ o }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: e.done ? 'var(--text)' : 'var(--text-faint)' }}>{e.t}</div>
               {e.done && e.k && (
-                <button type="button" onClick={async () => { const w = window.open('', '_blank'); const h = await (await fetch(`/api/email-log?offerId=${o.id}&type=${e.k}`)).text(); if (w) { w.document.open(); w.document.write(h); w.document.close() } }} style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-muted)', borderRadius: 6, padding: '2px 8px', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Anschauen</button>
+                <button type="button" onClick={async () => { const w = window.open('', '_blank'); const h = await (await fetch(`/api/email-log?offerId=${o.id}&type=${e.k}`)).text(); if (w) { w.document.open(); w.document.write(h); w.document.close() } }} className="nf-mb" style={{ background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-muted)', borderRadius: 6, padding: '2px 8px', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>Anschauen</button>
               )}
             </div>
             <div style={{ fontSize: 11, color: 'var(--text-faint)' }}>{e.d}</div>
@@ -1510,7 +1512,7 @@ function MPause({ o, onReload }) {
   }
   return (
     <>
-      <button type="button" onClick={toggle} disabled={busy} title={on ? 'Bearbeitung fertig: Mails wieder an' : 'Keine Mails an den Kunden, solange du das Angebot bearbeitest'}
+      <button type="button" className={on ? undefined : 'nf-mb'} onClick={toggle} disabled={busy} title={on ? 'Bearbeitung fertig: Mails wieder an' : 'Keine Mails an den Kunden, solange du das Angebot bearbeitest'}
         style={{ display: 'inline-flex', alignItems: 'center', gap: 9, borderRadius: 10, padding: '8px 13px', fontSize: 13, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit',
           border: `1px solid ${on ? '#f59e0b' : 'var(--border)'}`, background: on ? '#f59e0b1a' : 'var(--panel)', color: on ? '#fbbf24' : 'var(--text)' }}>
         <span style={{ width: 34, height: 19, borderRadius: 12, background: on ? '#f59e0b' : '#64748b', position: 'relative', flexShrink: 0, transition: '.15s' }}>
@@ -1604,7 +1606,7 @@ function MDetail({ o, onEdit, onContact, onReview, onDiscount, onDiscReminder, o
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <MPause o={o} onReload={onReload} />
           <MBlackWeek o={o} onReload={onReload} />
-          <MB kind="edit" onClick={onEdit}>✏️ Bearbeiten</MB>
+          <MB onClick={onEdit}>✏️ Bearbeiten</MB>
           {NF_TEST_MODE && <MContactMenu o={o} onContact={onContact} onReview={onReview} onDiscount={onDiscount} onDiscReminder={onDiscReminder} onMail={onMail} />}
           <MB onClick={onToggle}>{o.published ? 'Deaktivieren' : 'Aktivieren'}</MB>
           <MB kind="del" onClick={onDelete} title="Löschen">🗑</MB>
