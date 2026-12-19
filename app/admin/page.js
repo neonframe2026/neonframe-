@@ -135,7 +135,7 @@ function ThemeVars() {
       }
       .nf-back { display: none; }
       .nf-sz-l { display: none; }
-      .nf-admin[data-theme='dark'] { --bg:#0f1115; --bg-alt:#16181d; --panel:#1a1c22; --border:#2b2e36; --text:#f3f4f6; --text-muted:#9ca3af; --text-faint:#71757f; --input-bg:#20222a; --email-bg:#132732; --email-border:#3a7ca844; }
+      .nf-admin[data-theme='dark'] { --bg:#0b0f17; --bg-alt:#111723; --panel:#141a26; --border:#232c3d; --text:#e9eef7; --text-muted:#8b97ad; --text-faint:#6b778c; --input-bg:#182031; --email-bg:#132732; --email-border:#3a7ca844; }
     `}</style>
   )
 }
@@ -768,16 +768,16 @@ function HeadUser({ setTab, onLogout }) {
   }, [open])
   const name = u?.name || 'Konto', ini = (name.split(' ').map(w => w[0]).join('').slice(0, 2) || '··').toUpperCase()
   const ico = (d) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
-  const av = { width: 34, height: 34, borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg,#3aa8ff,#6b5cff)', color: '#fff', fontSize: 12.5, fontWeight: 800, flex: 'none' }
+  const av = { width: 32, height: 32, borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg,#3aa8ff,#7b5cff)', color: '#fff', fontSize: 12, fontWeight: 800, flex: 'none' }
   const mi = { display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', background: 'none', border: 0, color: '#e9eef7', padding: '10px 10px', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
   return (
     <div ref={ref} style={{ display: 'flex', gap: 8, alignItems: 'center', position: 'relative' }}>
-      <style>{'.nf-hb{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid #283246;background:#151b27;color:#e9eef7;cursor:pointer;transition:border-color .15s}.nf-hb:hover,.nf-hu:hover,.nf-hu.on{border-color:#2f6bff}.nf-hu{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px 0 5px;border-radius:999px;border:1px solid #283246;background:#151b27;color:#e9eef7;cursor:pointer;font-family:inherit;transition:border-color .15s}.nf-hm button:hover{background:#182031!important}@media(max-width:600px){.nf-hu .t,.nf-hu .c{display:none}.nf-hu{padding:0 4px}}'}</style>
+      <style>{'.nf-hb{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid #232c3d;background:none;color:#e9eef7;cursor:pointer;transition:border-color .15s}.nf-hb:hover,.nf-hu:hover,.nf-hu.on{border-color:#2f6bff}.nf-hu{display:flex;align-items:center;gap:9px;padding:4px 10px 4px 4px;border-radius:99px;border:1px solid #232c3d;background:none;color:#e9eef7;cursor:pointer;font-family:inherit;transition:border-color .15s}.nf-hm button:hover{background:#182031!important}@media(max-width:600px){.nf-hu .t,.nf-hu .c{display:none}.nf-hu{padding:0 4px}}'}</style>
       <button type="button" className="nf-hb" title="Aktualisieren" aria-label="Aktualisieren" onClick={() => window.location.reload()}>{ico(<><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></>)}</button>
       <button type="button" className="nf-hb" title="Freigaben in der Zentrale" aria-label="Freigaben" onClick={() => setTab('zentrale')}>{ico(<><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></>)}</button>
       <button type="button" className={'nf-hu' + (open ? ' on' : '')} onClick={() => setOpen(o => !o)}>
         <span style={av}>{ini}</span>
-        <span className="t" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.15 }}><b style={{ fontSize: 14 }}>{name.split(' ')[0]}</b><small style={{ fontSize: 11.5, color: u?.admin ? '#f87171' : '#7fc4ff', fontWeight: 600 }}>{u ? (u.admin ? 'Administrator' : 'Mitarbeiter') : ''}</small></span>
+        <span className="t" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.15 }}><b style={{ fontSize: 13 }}>{name.split(' ')[0]}</b><small style={{ fontSize: 11, color: u?.admin ? '#f87171' : '#7fc4ff', fontWeight: 600 }}>{u ? (u.admin ? 'Administrator' : 'Mitarbeiter') : ''}</small></span>
         <span className="c" style={{ color: '#8b97ad', display: 'grid' }}>{ico(<path d="M6 9l6 6 6-6" />)}</span>
       </button>
       {open && (
@@ -902,7 +902,7 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
           .nf-h2{gap:10px;margin:2px 0!important}.nf-st{padding:12px 14px!important;gap:12px!important}.nf-st>span:first-child{width:38px!important;height:38px!important;font-size:19px!important}.nf-st>span:last-child{display:none}.nf-stn{font-size:23px!important}
         }
       `}</style>
-      <div style={{ position: 'relative', background: '#0a0a0a', height: 68, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: '1px solid #1f2937' }}>
+      <div style={{ position: 'relative', background: '#0f141e', height: 68, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: '1px solid #232c3d' }}>
         <style>{'.nf-logo{height:48px;width:auto;display:block}@media(max-width:899px){.nf-logo{height:42px}}'}</style>
         <img className="nf-logo" src="/neonframe-logo.png" alt="NeonFrame" />
         <HeadUser setTab={setTab} onLogout={onLogout} />
@@ -1766,7 +1766,7 @@ function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTh
       <MCSS />
       {editing && <EditModal offer={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); loadOffers() }} />}
 
-      <div className="nf-top" style={{ position: 'relative', background: '#0a0a0a', height: 68, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #1f2937', flexShrink: 0 }}>
+      <div className="nf-top" style={{ position: 'relative', background: '#0f141e', height: 68, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #232c3d', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
           <style>{'.nf-logo{height:48px;width:auto;display:block}@media(max-width:899px){.nf-logo{height:42px}}'}</style><img className="nf-logo" src="/neonframe-logo.png" alt="NeonFrame" title="Zur Startseite" onClick={() => setTab('home')} style={{ cursor: 'pointer' }} />
           <button onClick={() => setTab('create')} style={{ padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600, border: 'none', background: 'transparent', color: '#9ca3af', cursor: 'pointer', fontFamily: 'inherit' }}>Erstellen</button>
@@ -2294,7 +2294,7 @@ function CreatePage(p) {
       )}
       {ask && <NPPublishModal info={info} onClose={() => setAsk(false)} onPublish={publish} onNew={() => { setAsk(false); resetForm(); setTncLink('') }} onOpen={(id) => { setAsk(false); resetForm(); setTncLink(''); onOpenOffer(id) }} />}
 
-      <div className="nf-top" style={{ position: 'relative', background: '#0a0a0a', height: 68, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #1f2937', position: 'sticky', top: 0, zIndex: 50 }}>
+      <div className="nf-top" style={{ position: 'relative', background: '#0f141e', height: 68, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #232c3d', position: 'sticky', top: 0, zIndex: 50 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
           <style>{'.nf-logo{height:48px;width:auto;display:block}@media(max-width:899px){.nf-logo{height:42px}}'}</style><img className="nf-logo" src="/neonframe-logo.png" alt="NeonFrame" title="Zur Startseite" onClick={() => setTab('home')} style={{ cursor: 'pointer' }} />
           <button style={{ padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700, border: `1px solid ${C_NEON}66`, background: `${C_NEON}1a`, color: C_NEON, cursor: 'default', fontFamily: 'inherit' }}>Erstellen</button>
