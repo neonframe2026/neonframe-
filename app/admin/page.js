@@ -1,6 +1,8 @@
 'use client'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import '../../lib/auth-fetch'
+// Admin und Zentrale sind immer dunkel (Hell/Dunkel-Schalter entfernt)
+if (typeof window !== 'undefined') { try { localStorage.setItem('nf_theme', 'dark'); localStorage.setItem('nf_admin_theme', 'dark') } catch {} }
 import ZentraleFrame from './zentrale-frame'
 import TncUpdatePage2 from './tnc-update-page'
 import AdminLogin from './login-screen'
@@ -139,6 +141,7 @@ function ThemeVars() {
 }
 
 function ThemeToggle({ theme, onToggle }) {
+  if (true) return null
   return (
     <button
       type="button"
@@ -2523,7 +2526,7 @@ export default function AdminPage() {
   const [showPreviewModal, setShowPreviewModal] = useState(null)
   const [formKey, setFormKey] = useState(0)
   const [colorDropdownOpen, setColorDropdownOpen] = useState(false)
-  const [theme, setTheme] = useState('light')
+  const [theme, setTheme] = useState('dark')
   const iframeRef = useRef(null)
   const emailIframeRef = useRef(null)
 
@@ -2591,8 +2594,7 @@ export default function AdminPage() {
   useEffect(() => { if (showPreviewModal) renderPreviewFromRef() }, [showPreviewModal])
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('nf_admin_theme')
-      if (saved === 'dark' || saved === 'light') setTheme(saved)
+      setTheme('dark')
     } catch {}
   }, [])
   const toggleTheme = () => {
