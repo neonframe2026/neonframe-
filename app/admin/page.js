@@ -1810,7 +1810,7 @@ function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTh
               const act = o && x.id === o.id
               const img = mImgs(x)[0]
               return (
-                <div key={x.id} onClick={() => { setSel(x.id); setOpen(true) }} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: act ? '11px 8px' : '12px 16px', margin: act ? '4px 8px' : 0, borderRadius: act ? 10 : 0, borderBottom: act ? '1px solid transparent' : '1px solid var(--border)', cursor: 'pointer', background: act ? '#1f2229' : 'transparent', outline: act ? '1px solid #3a3d46' : 'none', outlineOffset: -1 }}>
+                <div key={x.id} onClick={() => { setSel(x.id); setOpen(true) }} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid var(--border)', cursor: 'pointer', background: act ? '#23262d' : 'transparent', boxShadow: act ? 'inset 3px 0 0 #3aa8ff' : 'none' }}>
                   {img ? <img src={img} alt="" style={{ width: 48, height: 40, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} /> : <div style={{ width: 48, height: 40, borderRadius: 8, background: 'var(--bg-alt)', flexShrink: 0 }} />}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
