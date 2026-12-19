@@ -2,9 +2,20 @@
 import { useEffect, useState } from 'react'
 import { authClient } from '../../lib/admin-auth'
 import BlackWeekSettings from './blackweek-settings'
+import WissenPage from './wissen-page'
+
+const TABS = [['users', 'Benutzer'], ['events', 'Events'], ['prices', 'Preise'], ['conn', 'Verbindungen'], ['wissen', 'Wissen']]
 
 // Einstellungen: Benutzer verwalten (nur Administratoren)
-export default function SettingsPage({ onBack }) {
+export default function SettingsPage({ onBack, initial }) {
+  // Reiter oben: Benutzer, Events, Preise, Verbindungen, Wissen (Mitarbeiter sehen nur Wissen)
+  const [admin, setAdmin] = useState(null)
+  const [tab, setTabRaw] = useState(() => { if (initial) return initial; try { return sessionStorage.getItem('nf_stab') || 'users' } catch { return 'users' } })
+  const setTab = (t) => { setTabRaw(t); try { sessionStorage.setItem('nf_stab', t) } catch {} }
+  useEffect(() => {
+    authClient()?.auth.getUser().then(({ data }) => { const a = data?.user?.app_metadata?.role === 'admin'; setAdmin(a); if (!a) setTabRaw('wissen') }).catch(() => setAdmin(false))
+  }, [])
+  const tabs = admin === false ? TABS.filter(t => t[0] === 'wissen') : TABS
   const [list, setList] = useState(null)
   const [me, setMe] = useState('')
   const [err, setErr] = useState('')
@@ -22,7 +33,7 @@ export default function SettingsPage({ onBack }) {
     return j
   }
   const load = () => api('GET').then(j => { setList(j.users); setMe(j.me) }).catch(e => setErr(e.message))
-  useEffect(() => { load() }, [])
+  useEffect(() => { if (admin) load() }, [admin])
 
   // TNC-Verbindung (Login fürs TNC-Portal, für Anna im Einkauf)
   const [tnc, setTnc] = useState(null)
@@ -37,7 +48,7 @@ export default function SettingsPage({ onBack }) {
     return j
   }
   const loadTnc = () => ek('GET').then(j => setTnc(j.connection)).catch(() => setTnc({ has: false }))
-  useEffect(() => { loadTnc() }, [])
+  useEffect(() => { if (admin) loadTnc() }, [admin])
   async function saveTnc(e) {
     e.preventDefault(); setTncBusy(true); setTncMsg(null)
     try { await ek('PUT', { cookie: tncVal }); setTncVal(''); setTncMsg({ ok: true, t: 'Verbunden. Anna kann jetzt Anfragen an TNC senden.' }); loadTnc() }
@@ -72,6 +83,12 @@ export default function SettingsPage({ onBack }) {
   .nfs{position:fixed;inset:0;overflow:auto;background:var(--b);color:var(--f);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif}
   .nfs{--b:#f3f5f9;--s:#fff;--l:#e3e8f0;--f:#0f1726;--m:#6b7a93}.nfs.dark{--b:#0b0f17;--s:#121826;--l:#232c3d;--f:#e9eef7;--m:#8b97ad}
   .nfs .wrap{max-width:980px;margin:0 auto;padding:28px 16px 60px;display:grid;gap:20px}
+  .nfs .h1{margin:0;font-size:30px}
+  .nfs .tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--l);border-radius:13px;background:var(--s);overflow-x:auto;width:max-content;max-width:100%;scrollbar-width:none}
+  .nfs .tabs::-webkit-scrollbar{display:none}
+  .nfs .tabs button{border:0;background:none;color:var(--m);font-weight:600;font-size:14px;font-family:inherit;padding:9px 16px;border-radius:9px;cursor:pointer;white-space:nowrap}
+  .nfs .tabs button:hover{color:var(--f)}
+  .nfs .tabs button.on{background:rgba(58,168,255,.14);color:#7fc4ff;box-shadow:inset 0 0 0 1px rgba(58,168,255,.4)}
   .nfs .back{color:var(--m);font-size:13px;cursor:pointer;background:none;border:0;padding:0;text-align:left;width:max-content}
   .nfs .t{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
   .nfs h2{margin:0;font-size:26px}.nfs .sub{color:var(--m);font-size:14px;margin-top:4px}
@@ -120,8 +137,11 @@ export default function SettingsPage({ onBack }) {
       <style>{css}</style>
       <div className="wrap">
         <button className="back" onClick={onBack}>← Zurück</button>
+        <div><h2 className="h1">Einstellungen</h2></div>
+        <div className="tabs">{tabs.map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
+        {admin && tab === 'users' && (<>
         <div className="t">
-          <div><h2>Einstellungen · Benutzer</h2><div className="sub">Nur für Administratoren sichtbar</div></div>
+          <div><h2>Benutzer</h2><div className="sub">Wer Zugang zum Admin hat und mit welcher Rolle</div></div>
           <button className="btn" onClick={() => { setErr(''); setOk(''); setOpen(true) }}>+ Mitarbeiter hinzufügen</button>
         </div>
         {err && !open && <div className="err">{err}</div>}
@@ -142,9 +162,13 @@ export default function SettingsPage({ onBack }) {
             </div>
           ))}
         </div>
+        </>)}
 
-        <BlackWeekSettings />
+        {admin && tab === 'events' && <BlackWeekSettings part="events" />}
+        {admin && tab === 'prices' && <BlackWeekSettings part="prices" />}
+        {tab === 'wissen' && admin !== null && <WissenPage embedded />}
 
+        {admin && tab === 'conn' && (<>
         <div className="t"><div><h2>TNC-Verbindung</h2><div className="sub">Damit Anna im Einkauf Anfragen direkt ins TNC-Portal senden kann</div></div></div>
         <div className="card"><div className="tnc">
           {tnc && (tnc.has && tnc.ok !== false
@@ -164,6 +188,7 @@ export default function SettingsPage({ onBack }) {
           </form>
           {tncMsg && <div className={tncMsg.ok ? 'ok' : 'err'}>{tncMsg.t}</div>}
         </div></div>
+        </>)}
       </div>
       {open && (
         <div className="modal" onClick={() => !busy && setOpen(false)}>
