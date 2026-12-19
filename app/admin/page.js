@@ -1801,7 +1801,7 @@ function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTh
               <MB small onClick={loadOffers} title="Aktualisieren" style={{ width: 34, height: 34, padding: 0, display: 'grid', placeItems: 'center' }}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></svg></MB>
             </div>
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="Name, ID oder Angebotsnummer..." style={inp} />
-            <select value={st} onChange={e => setSt(e.target.value)} style={{ ...inp, cursor: 'pointer' }}>
+            <select value={st} onChange={e => setSt(e.target.value)} style={{ ...inp, cursor: 'pointer', appearance: 'none', WebkitAppearance: 'none', paddingRight: 40, background: "var(--input-bg) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\") no-repeat right 16px center" }}>
               <option value="">Alle Status</option>
               {STATUS_OPTIONS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select>
