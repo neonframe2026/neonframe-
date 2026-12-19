@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { authClient } from '../../lib/admin-auth'
 
 // Wissen: Was Sarah und Jonas über NeonFrame wissen (Dokumente, eigene Regeln, gelernte Beispiele)
-export default function WissenPage({ onBack }) {
+export default function WissenPage({ onBack, embedded }) {
   const [d, setD] = useState(null)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState('')
@@ -50,6 +50,7 @@ export default function WissenPage({ onBack }) {
   .nfw{position:fixed;inset:0;overflow:auto;background:var(--b);color:var(--f);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif}
   .nfw{--b:#f3f5f9;--s:#fff;--s2:#f7f9fc;--l:#e3e8f0;--f:#0f1726;--m:#6b7a93;--a:#2f80ed}.nfw.dark{--b:#0b0f17;--s:#121826;--s2:#0f1520;--l:#232c3d;--f:#e9eef7;--m:#8b97ad;--a:#7fc4ff}
   .nfw .wrap{max-width:980px;margin:0 auto;padding:26px 16px 60px;display:grid;gap:18px}
+  .nfw.emb{position:static;inset:auto;overflow:visible;background:none}.nfw.emb .wrap{max-width:none;padding:0}
   .nfw .back{color:var(--m);font-size:13px;cursor:pointer;background:none;border:0;padding:0;text-align:left;width:max-content;font-family:inherit}
   .nfw h2{margin:0;font-size:26px}.nfw .sub{color:var(--m);font-size:14px;margin-top:4px}
   .nfw .who{display:flex;gap:6px;flex-wrap:wrap}.nfw .who span{font-size:11.5px;border:1px solid var(--l);border-radius:99px;padding:2px 9px;color:var(--m)}
@@ -74,10 +75,10 @@ export default function WissenPage({ onBack }) {
 
   const docs = d?.docs || [], rules = d?.rules || [], ex = d?.examples || []
   return (
-    <div className={'nfw' + (dark ? ' dark' : '')}>
+    <div className={'nfw' + (dark || embedded ? ' dark' : '') + (embedded ? ' emb' : '')}>
       <style>{css}</style>
       <div className="wrap">
-        <button className="back" onClick={onBack}>← Zurück zur Zentrale</button>
+        {!embedded && <button className="back" onClick={onBack}>← Zurück zur Zentrale</button>}
         <div><h2>Wissen</h2><div className="sub">Das wissen Sarah und Jonas über NeonFrame. Je mehr hier steht, desto besser antworten sie.</div></div>
         <div className="who"><span>✓ Sarah Krüger · Posteingang</span><span>✓ Jonas Schröder · WhatsApp, Instagram & Facebook</span></div>
         {err && <div className="err">{err}</div>}
