@@ -1795,7 +1795,7 @@ function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTh
           <div style={{ padding: 16, borderBottom: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontWeight: 800, fontSize: 18 }}>Alle Angebote <span style={{ fontSize: 13, color: 'var(--text-faint)', fontWeight: 500 }}>({offers.length})</span></span>
-              <MB small kind="neon" onClick={loadOffers} title="Aktualisieren">⟳</MB>
+              <MB small onClick={loadOffers} title="Aktualisieren" style={{ width: 34, height: 34, padding: 0, display: 'grid', placeItems: 'center' }}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></svg></MB>
             </div>
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="Name, ID oder Angebotsnummer..." style={inp} />
             <select value={st} onChange={e => setSt(e.target.value)} style={{ ...inp, cursor: 'pointer' }}>
