@@ -11,7 +11,6 @@ import StatsPage from './stats-page'
 import DavidPage from './david-page'
 import ContentPage from './content-page'
 import AdsPage from './ads-page'
-import WissenPage from './wissen-page'
 import { authSignOut, authClient } from '../../lib/admin-auth'
 
 const STATUS_OPTIONS = [
@@ -753,6 +752,13 @@ function HeadUser({ setTab, onLogout }) {
   const [u, setU] = useState(null)
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
+  // Testmodus (nur in diesem Browser): alle Mails jederzeit manuell sendbar, Zeitsperren aus
+  const [test] = useState(() => { try { return localStorage.getItem('nf_test_mode') === '1' } catch { return false } })
+  const togTest = () => {
+    if (!confirm(test ? 'Testmodus ausschalten?' : 'Testmodus einschalten? Dann sind alle Mails jederzeit manuell sendbar und die Zeitsperren aus.')) return
+    try { localStorage.setItem('nf_test_mode', test ? '0' : '1') } catch {}
+    window.location.reload()
+  }
   useEffect(() => {
     authClient()?.auth.getUser().then(({ data }) => {
       const x = data?.user; if (!x) return
@@ -772,7 +778,7 @@ function HeadUser({ setTab, onLogout }) {
   const mi = { display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', background: 'none', border: 0, color: '#e9eef7', padding: '10px 10px', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
   return (
     <div ref={ref} style={{ display: 'flex', gap: 8, alignItems: 'center', position: 'relative' }}>
-      <style>{'.nf-hb{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid #232c3d;background:none;color:#e9eef7;cursor:pointer;transition:border-color .15s}.nf-hb:hover,.nf-hu:hover,.nf-hu.on{border-color:#2f6bff}.nf-hu{display:flex;align-items:center;gap:9px;padding:4px 10px 4px 4px;border-radius:99px;border:1px solid #232c3d;background:none;color:#e9eef7;cursor:pointer;font-family:inherit;transition:border-color .15s}.nf-hm button:hover{background:#182031!important}@media(min-width:900px){.nf-hb{width:44px;height:44px;border-radius:12px}.nf-hb svg{width:21px;height:21px}.nf-hu{padding:5px 14px 5px 5px;gap:11px}.nf-hu>span:first-child{width:38px!important;height:38px!important;font-size:13.5px!important}.nf-hu .t b{font-size:15px!important}.nf-hu .t small{font-size:12.5px!important}}@media(max-width:600px){.nf-hu .t,.nf-hu .c{display:none}.nf-hu{padding:0 4px}}'}</style>
+      <style>{'.nf-hb{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid #232c3d;background:none;color:#e9eef7;cursor:pointer;transition:border-color .15s}.nf-hb:hover,.nf-hu:hover,.nf-hu.on{border-color:#2f6bff}.nf-hu{display:flex;align-items:center;gap:9px;padding:4px 10px 4px 4px;border-radius:99px;border:1px solid #232c3d;background:none;color:#e9eef7;cursor:pointer;font-family:inherit;transition:border-color .15s}.nf-hm button:hover{background:#182031!important}@media(min-width:900px){.nf-hb{width:41px;height:41px;border-radius:12px}.nf-hb svg{width:19px;height:19px}.nf-hu{padding:4px 12px 4px 4px;gap:10px}.nf-hu>span:first-child{width:35px!important;height:35px!important;font-size:12.5px!important}.nf-hu .t b{font-size:14px!important}.nf-hu .t small{font-size:11.5px!important}}@media(max-width:600px){.nf-hu .t,.nf-hu .c{display:none}.nf-hu{padding:0 4px}}'}</style>
       <button type="button" className="nf-hb" title="Aktualisieren" aria-label="Aktualisieren" onClick={() => window.location.reload()}>{ico(<><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></>)}</button>
       <button type="button" className="nf-hb" title="Freigaben in der Zentrale" aria-label="Freigaben" onClick={() => setTab('zentrale')}>{ico(<><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></>)}</button>
       <button type="button" className={'nf-hu' + (open ? ' on' : '')} onClick={() => setOpen(o => !o)}>
@@ -786,8 +792,11 @@ function HeadUser({ setTab, onLogout }) {
             <span style={av}>{ini}</span>
             <span style={{ minWidth: 0 }}><b style={{ display: 'block', fontSize: 14, color: '#e9eef7' }}>{name}</b><small style={{ display: 'block', fontSize: 12, color: '#8b97ad', overflow: 'hidden', textOverflow: 'ellipsis' }}>{u?.email || ''}</small></span>
           </div>
-          <button type="button" style={mi} onClick={() => { setOpen(false); setTab('wissen') }}>{ico(<><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></>)}Wissen</button>
-          {u?.admin && <button type="button" style={mi} onClick={() => { setOpen(false); setTab('settings') }}>{ico(<><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></>)}Einstellungen</button>}
+          {u?.admin && <button type="button" style={{ ...mi, justifyContent: 'space-between' }} onClick={() => { setOpen(false); togTest() }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{ico(<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3" />)}Testmodus</span>
+            <span style={{ width: 40, height: 22, borderRadius: 99, background: test ? '#f59e0b' : '#2b3548', position: 'relative', flex: 'none', transition: 'background .2s' }}><span style={{ position: 'absolute', top: 3, left: test ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: '#fff', transition: 'left .2s' }} /></span>
+          </button>}
+          <button type="button" style={mi} onClick={() => { setOpen(false); setTab('settings') }}>{ico(<><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></>)}Einstellungen</button>
           <div style={{ height: 1, background: '#232c3d', margin: '6px 0' }} />
           <button type="button" style={{ ...mi, color: '#f87171' }} onClick={() => { setOpen(false); onLogout() }}>{ico(<><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5M21 12H9" /></>)}Abmelden</button>
         </div>
@@ -3126,7 +3135,7 @@ if (tab === 'stats') return <StatsPage onBack={() => setTab('zentrale')} />
 if (tab === 'bericht') return <DavidPage onBack={() => setTab('zentrale')} />
 if (tab === 'content') return <ContentPage onBack={() => setTab('zentrale')} />
 if (tab === 'ads') return <AdsPage onBack={() => setTab('zentrale')} />
-if (tab === 'wissen') return <WissenPage onBack={() => setTab('zentrale')} />
+if (tab === 'wissen') return <SettingsPage initial="wissen" onBack={() => setTab('zentrale')} />
 if (tab === 'zentrale') return (
         <ZentraleFrame offers={offers} setTab={setTab} onRefresh={loadOffers} onLogout={() => setAuthed(false)} mIsRed={mIsRed} mStatus={mStatus} mId={mId} mBought={mBought}
       onOpenOffer={(t, pre) => { setTab('create'); setTncLink(t); handleTNC(t, pre) }}
