@@ -839,22 +839,23 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
     return () => { alive = false }
   }, [])
   const open = due + extra
+  const ord = live ? offers.filter(o => o.status === 'confirmed').length : (memo.ord || 0)
   const prod = live ? offers.filter(o => o.status === 'in_production').length : (memo.prod || 0)
   const ship = live ? offers.filter(o => o.status === 'shipped').length : (memo.ship || 0)
   const total = live ? offers.length : (memo.total || 0)
   useEffect(() => {
     if (!live) return
-    try { localStorage.setItem('nf_home', JSON.stringify({ due, prod, ship, total, extra: fresh ? extra : (memo.extra || 0) })) } catch {}
-  }, [live, due, prod, ship, total, extra, fresh])
+    try { localStorage.setItem('nf_home', JSON.stringify({ due, ord, prod, ship, total, extra: fresh ? extra : (memo.extra || 0) })) } catch {}
+  }, [live, due, ord, prod, ship, total, extra, fresh])
   const h = new Date().getHours()
   const hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend'
   const today = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
   const goManage = (st) => { setManageStatus(st || ''); setTab('manage') }
 
   const stat = (icon, label, n, c, st) => (
-    <button className="nf-h nf-st" onClick={() => goManage(st)} title={`Alle Angebote mit Status „${label}“`} style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 14, padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 14, cursor: 'pointer', fontFamily: 'inherit', color: 'var(--text)', textAlign: 'left', width: '100%' }}>
-      <span style={{ width: 48, height: 48, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 23, background: c + '22', border: `1px solid ${c}55`, flexShrink: 0 }}>{icon}</span>
-      <span style={{ flex: 1 }}><span style={{ display: 'block', color: 'var(--text-muted)', fontSize: 12.5, textTransform: 'uppercase', letterSpacing: '.05em' }}>{label}</span><b className="nf-stn" style={{ fontSize: 30 }}>{n}</b></span>
+    <button className="nf-h nf-st" onClick={() => goManage(st)} title={`Alle Angebote mit Status „${label}“`} style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 14, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', fontFamily: 'inherit', color: 'var(--text)', textAlign: 'left', width: '100%', minWidth: 0 }}>
+      <span style={{ width: 44, height: 44, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 21, background: c + '22', border: `1px solid ${c}55`, flexShrink: 0 }}>{icon}</span>
+      <span style={{ flex: 1, minWidth: 0 }}><span className="nf-stl" style={{ display: 'block', color: 'var(--text-muted)', fontSize: 11.5, textTransform: 'uppercase', letterSpacing: '.05em', lineHeight: 1.25 }}>{label}</span><b className="nf-stn" style={{ fontSize: 28 }}>{n}</b></span>
       <span style={{ color: c, fontSize: 22 }}>→</span>
     </button>
   )
@@ -876,6 +877,7 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
       </div>
       <div className="nf-zd" style={{ color: '#86a0c9', fontSize: 16.5 }}>Dein 3D-Büro mit allen Abteilungen und KI-Agenten.</div>
       <div className="nf-h2" style={{ margin: '12px 0' }}>
+        {stat('🛒', 'Bestellt', ord, '#3aa8ff', 'confirmed')}
         {stat('🏭', 'In Produktion', prod, '#f59e0b', 'in_production')}
         {stat('🚚', 'Unterwegs', ship, '#22c55e', 'shipped')}
       </div>
@@ -903,7 +905,7 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
         @keyframes nfGold{0%{box-shadow:0 0 0 0 #f5c24299}100%{box-shadow:0 0 0 8px #f5c24200}}
         .nf-home,.nf-home *{box-sizing:border-box}
         .nf-hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:stretch}
-        .nf-h2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+        .nf-h2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
         @media(max-width:820px){
           .nf-home{padding:20px 14px 28px!important}
           .nf-hh{font-size:27px!important}.nf-hd{font-size:15px!important;margin:3px 0 18px!important}
@@ -912,7 +914,7 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
           .nf-zc>button{padding:15px!important;font-size:16px!important}
           .nf-na{padding:18px!important;border-radius:18px!important}.nf-nat{font-size:20px!important}.nf-na>div{font-size:14px!important;margin:5px 0 14px!important}.nf-na>button{padding:15px!important;font-size:16px!important}
           .nf-row{padding:15px 16px!important;gap:14px!important;border-radius:16px!important}.nf-row>span:first-child{width:46px!important;height:46px!important;font-size:22px!important;border-radius:12px!important}.nf-rowt{font-size:17.5px!important}
-          .nf-h2{gap:10px;margin:2px 0!important}.nf-st{padding:12px 14px!important;gap:12px!important}.nf-st>span:first-child{width:38px!important;height:38px!important;font-size:19px!important}.nf-st>span:last-child{display:none}.nf-stn{font-size:23px!important}
+          .nf-h2{gap:8px;margin:2px 0!important}.nf-st{padding:10px 8px!important;gap:7px!important;border-radius:12px!important}.nf-st>span:first-child{width:30px!important;height:30px!important;font-size:15px!important;border-radius:9px!important}.nf-st>span:last-child{display:none}.nf-stl{font-size:9.5px!important;letter-spacing:0!important}.nf-stn{font-size:20px!important}
         }
       `}</style>
       <div style={{ position: 'relative', background: 'var(--bg)', height: 68, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: '1px solid var(--border)' }}>
@@ -1805,7 +1807,7 @@ function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTh
               <MB small onClick={loadOffers} title="Aktualisieren" style={{ width: 34, height: 34, padding: 0, display: 'grid', placeItems: 'center' }}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></svg></MB>
             </div>
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="Name, ID oder Angebotsnummer..." style={inp} />
-            <select value={st} onChange={e => setSt(e.target.value)} style={{ ...inp, cursor: 'pointer', appearance: 'none', WebkitAppearance: 'none', paddingRight: 40, background: "var(--input-bg) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\") no-repeat right 11px center" }}>
+            <select value={st} onChange={e => setSt(e.target.value)} style={{ ...inp, cursor: 'pointer', appearance: 'none', WebkitAppearance: 'none', paddingRight: 40, background: "var(--input-bg) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\") no-repeat right 16px center" }}>
               <option value="">Alle Status</option>
               {STATUS_OPTIONS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select>
