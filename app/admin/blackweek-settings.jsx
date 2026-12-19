@@ -14,7 +14,7 @@ function Toggle({ on, onClick, big }) {
   </button>
 }
 
-export default function BlackWeekSettings() {
+export default function BlackWeekSettings({ part = 'all' }) {
   const [bw, setBw] = useState(null)
   const [markup, setMarkup] = useState('')
   const [stats, setStats] = useState(null)
@@ -70,6 +70,7 @@ export default function BlackWeekSettings() {
 
   return (
     <>
+      {part !== 'prices' && (<>
       <div className="t"><div><h2>Black Week</h2><div className="sub">Aktion mit 30% Rabatt auf den normalen Listenpreis</div></div></div>
       <div className="card">
         <div style={{ position: 'relative', background: '#080709', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', overflow: 'hidden' }}>
@@ -124,6 +125,9 @@ export default function BlackWeekSettings() {
         </div>
       </div>
 
+      </>)}
+
+      {part !== 'events' && (<>
       <div className="t"><div><h2>Preise</h2><div className="sub">Aufschlag auf den empf. VK von TNC für normale Angebote (20% Rabatt)</div></div></div>
       <div className="card"><div className="tnc">
         <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
@@ -131,7 +135,9 @@ export default function BlackWeekSettings() {
           <button className="btn" disabled={busy} onClick={() => save('pricing', { markup: parseFloat(markup) || 0 }, 'Aufschlag gespeichert.')}>Speichern</button>
         </div>
         <div className="hint">Gilt nur für neue Angebote. Bestehende Angebote behalten ihren Aufschlag (alte Angebote: 10%).</div>
+        {part === 'prices' && msg && <div className={msg.ok ? 'ok' : 'err'}>{msg.t}</div>}
       </div></div>
+      </>)}
     </>
   )
 }
