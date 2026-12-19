@@ -135,7 +135,7 @@ function ThemeVars() {
       .nf-back { display: none; }
       .nf-sz-l { display: none; }
       .nf-admin[data-theme='dark'], .nf-admin[data-theme='dark'] * { color-scheme:dark; scrollbar-color:#2b3548 transparent; }
-      .nf-admin[data-theme='dark'] { --bg:#0b0f17; --bg-alt:#111723; --panel:#141a26; --border:#232c3d; --text:#e9eef7; --text-muted:#8b97ad; --text-faint:#6b778c; --input-bg:#182031; --email-bg:#132732; --email-border:#3a7ca844; }
+      .nf-admin[data-theme='dark'] { --bg:#0f141e; --bg-alt:#131927; --panel:#161d2b; --border:#232c3d; --text:#e9eef7; --text-muted:#8b97ad; --text-faint:#6b778c; --input-bg:#182031; --email-bg:#132732; --email-border:#3a7ca844; }
     `}</style>
   )
 }
