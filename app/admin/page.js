@@ -777,7 +777,7 @@ function HeadUser({ setTab, onLogout }) {
       <button type="button" className="nf-hb" title="Freigaben in der Zentrale" aria-label="Freigaben" onClick={() => setTab('zentrale')}>{ico(<><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></>)}</button>
       <button type="button" className={'nf-hu' + (open ? ' on' : '')} onClick={() => setOpen(o => !o)}>
         <span style={av}>{ini}</span>
-        <span className="t" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.15 }}><b style={{ fontSize: 14 }}>{name.split(' ')[0]}</b><small style={{ fontSize: 11.5, color: '#3aa8ff', fontWeight: 600 }}>{u ? (u.admin ? 'Administrator' : 'Mitarbeiter') : ''}</small></span>
+        <span className="t" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.15 }}><b style={{ fontSize: 14 }}>{name.split(' ')[0]}</b><small style={{ fontSize: 11.5, color: u?.admin ? '#f87171' : '#7fc4ff', fontWeight: 600 }}>{u ? (u.admin ? 'Administrator' : 'Mitarbeiter') : ''}</small></span>
         <span className="c" style={{ color: '#8b97ad', display: 'grid' }}>{ico(<path d="M6 9l6 6 6-6" />)}</span>
       </button>
       {open && (
