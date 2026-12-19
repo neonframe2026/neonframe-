@@ -908,7 +908,6 @@ function MTncAddr({ o }) {
           <span style={{ display: 'block', fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{String(v).trim()}</span>
         </button>
       ))}
-update offers set tnc_paid_at = '2026-12-19 16:08:00+00' where offer_num = '13330093590';
     </div>
   )
 }
