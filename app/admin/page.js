@@ -2479,7 +2479,9 @@ export default function AdminPage() {
   const prevTab = useRef('home')
   useEffect(() => { if (tab === 'home' || tab === 'zentrale') prevTab.current = tab }, [tab])
   // Bei F5 wieder dort landen, wo man war (nur in diesem Tab gespeichert)
-  useEffect(() => { try { sessionStorage.setItem('nf_tab', tab) } catch {} }, [tab])
+  const savedTab = useRef(null)
+  if (savedTab.current === null) { try { savedTab.current = (typeof window !== 'undefined' && sessionStorage.getItem('nf_tab')) || '' } catch { savedTab.current = '' } }
+  useEffect(() => { if (!authed) return; try { sessionStorage.setItem('nf_tab', tab) } catch {} }, [tab, authed])
   const [updateId, setUpdateId] = useState('')
   const [manageSel, setManageSel] = useState(null)
   const [previewTab, setPreviewTab] = useState('angebot')
@@ -2814,7 +2816,7 @@ h1{font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.02em;margin-b
     const t = sp.get('tnc')
     if (!t) {
       try {
-        const last = sessionStorage.getItem('nf_tab')
+        const last = savedTab.current
         if (['zentrale', 'manage', 'settings', 'stats', 'bericht', 'content', 'ads', 'wissen'].includes(last)) {
           if (last === 'manage') { const ls = sessionStorage.getItem('nf_sel'); if (ls) setManageSel(ls); setManageStatus(sessionStorage.getItem('nf_st') || '') }
           setTab(last)
