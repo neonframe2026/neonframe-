@@ -1547,7 +1547,8 @@ applyMView();
 /* Bei F5 wieder die zuletzt offene Abteilung bzw. den Mitarbeiter öffnen */
 const ZPOS=(()=>{ try{ return JSON.parse(sessionStorage.getItem('nf_zpos')||'null') }catch(e){ return null } })();
 setInterval(()=>{ try{ sessionStorage.setItem('nf_zpos', JSON.stringify(focused?{ d:focused, p:openP?openP.name:null }:null)) }catch(e){} },800);
-if(ZPOS&&rooms[ZPOS.d]) setTimeout(()=>{ focusRoom(ZPOS.d); const P=ZPOS.p&&DEPTS.flatMap(d=>d.people).find(x=>x.name===ZPOS.p); if(P) setTimeout(()=>openPerson(P),1300); },500);
+let ZRELOAD=false; try{ const P=window.parent; ZRELOAD=!P.__nfZDone && (P.performance.getEntriesByType('navigation')[0]||{}).type==='reload'; P.__nfZDone=true; }catch(e){}
+if(ZRELOAD&&ZPOS&&rooms[ZPOS.d]) setTimeout(()=>{ focusRoom(ZPOS.d); const P=ZPOS.p&&DEPTS.flatMap(d=>d.people).find(x=>x.name===ZPOS.p); if(P) setTimeout(()=>openPerson(P),1300); },500);
 function renderDrop(){
   const rows=[
     ...offerTasks().map(t=>({p:LISA,c:DEPTS[0].color,i:'LF',t:`Neues Angebot · ${t.name}`,s:'Lisa Fischer · Angebots-Agent'})),
