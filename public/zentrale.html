@@ -254,7 +254,7 @@ html.dark .fic.wait{background:#1e2738}
 
 /* ===== Header (Option 1 Clean Bar) ===== */
 header{gap:10px!important;padding-block:10px!important}
-.logo{display:flex;align-items:center;gap:10px;margin-right:auto;white-space:nowrap}.logo img{width:34px;height:34px;border-radius:9px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;white-space:nowrap}.logo img{width:34px;height:34px;border-radius:9px}.logo img.zlogo{width:auto;height:44px;border-radius:0;display:block}html:not(.dark) .logo img.zlogo{background:#0b0f17;border-radius:10px;padding:4px 8px;box-sizing:content-box;height:38px}@media(max-width:760px){.logo img.zlogo{height:36px}html:not(.dark) .logo img.zlogo{height:30px}}
 .wm{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.01em;line-height:1}.wm b{color:#3aa8ff}.wm small{display:block;font:600 9.5px var(--body);letter-spacing:.24em;color:var(--muted);margin-top:4px}
 .stats .stat{border-radius:99px;padding:6px 12px;font-size:12.5px}
 .hsep{width:1px;height:26px;background:var(--line);flex:none}
@@ -398,7 +398,7 @@ textarea.ekin{min-height:54px;resize:vertical;line-height:1.45}
 
 <div class="app">
   <header>
-    <div class="logo" onclick="goTab('home')" title="Zur Startseite" style="cursor:pointer"><div class="wm">Neon<b>Frame</b><small>ZENTRALE</small></div></div>
+    <div class="logo" onclick="goTab('home')" title="Zur Startseite" style="cursor:pointer"><img src="/neonframe-logo.png" alt="NeonFrame" class="zlogo"></div>
     <div class="stats" id="stats"></div>
     <span class="hsep dk"></span>
     <button class="sw dk" id="testBtn" type="button" style="display:none"><span>Testmodus</span><span class="tr"></span></button>
@@ -1544,6 +1544,10 @@ mseg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ MVIEW=b.dataset.m; tr
 new MutationObserver(()=>stage.classList.toggle('cardopen',!card.hidden)).observe(card,{ attributes:true, attributeFilter:['hidden'] });
 window.addEventListener('resize',applyMView);
 applyMView();
+/* Bei F5 wieder die zuletzt offene Abteilung bzw. den Mitarbeiter öffnen */
+const ZPOS=(()=>{ try{ return JSON.parse(sessionStorage.getItem('nf_zpos')||'null') }catch(e){ return null } })();
+setInterval(()=>{ try{ sessionStorage.setItem('nf_zpos', JSON.stringify(focused?{ d:focused, p:openP?openP.name:null }:null)) }catch(e){} },800);
+if(ZPOS&&rooms[ZPOS.d]) setTimeout(()=>{ focusRoom(ZPOS.d); const P=ZPOS.p&&DEPTS.flatMap(d=>d.people).find(x=>x.name===ZPOS.p); if(P) setTimeout(()=>openPerson(P),1300); },500);
 function renderDrop(){
   const rows=[
     ...offerTasks().map(t=>({p:LISA,c:DEPTS[0].color,i:'LF',t:`Neues Angebot · ${t.name}`,s:'Lisa Fischer · Angebots-Agent'})),
