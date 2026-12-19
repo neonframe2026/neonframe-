@@ -278,7 +278,7 @@ html.dark .tt .moon{opacity:1;transform:none}
 .user{display:flex;align-items:center;gap:9px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:99px;cursor:pointer;background:none;color:inherit;flex:none}
 .user:hover{border-color:var(--line-2)}.bell.ib:hover,.user:hover,.user.on{border-color:var(--accent)!important;color:var(--fg)}
 .user .av,.umenu .av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#3aa8ff,#7b5cff);display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;flex:none}
-.user .ut b{display:block;font-size:13px;line-height:1.15}.user .ut small{display:block;font-size:11px;color:#3aa8ff}html.dark .user .ut small{color:#7fc4ff}
+.user .ut b{display:block;font-size:13px;line-height:1.15}.user .ut small{display:block;font-size:11px;color:#3aa8ff}html.dark .user .ut small{color:#7fc4ff}.user .ut small.adm{color:#f87171!important}
 .user .chev{width:14px;height:14px;color:var(--muted)}.user .chev svg{width:14px;height:14px;display:block}
 .umenu{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:58px;width:270px;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.25);display:grid;gap:2px;z-index:8}
 .umenu .uh{display:flex;gap:10px;align-items:center;padding:8px 8px 10px}.umenu .uh b{display:block;font-size:14px}.umenu .uh small{display:block;font-size:12px;color:var(--muted)}
@@ -1007,7 +1007,7 @@ function renderUser(u){ if(!u) return; const ini2=(u.name||u.email||'?').split(/
   ['uav','uav2'].forEach(id=>document.getElementById(id).textContent=ini2);
   document.getElementById('uname').textContent=(u.name||u.email||'').split(' ')[0]; document.getElementById('uname2').textContent=u.name||u.email||'';
   document.getElementById('umail').textContent=u.email||''; const adm=u.role==='admin';
-  document.getElementById('urole').textContent=adm?'Administrator':'Mitarbeiter'; document.getElementById('setBtn').hidden=!adm; document.documentElement.classList.toggle('staff',!adm); }
+  document.getElementById('urole').textContent=adm?'Administrator':'Mitarbeiter'; document.getElementById('urole').classList.toggle('adm',adm); document.getElementById('setBtn').hidden=!adm; document.documentElement.classList.toggle('staff',!adm); }
 // Testmodus (nur in diesem Browser): alle Mails jederzeit manuell sendbar, Zeitsperren aus
 (()=>{ let on=false; try{ on=localStorage.getItem('nf_test_mode')==='1' }catch(e){}
   const bs=[document.getElementById('testBtn'),document.getElementById('testBtn2')];
