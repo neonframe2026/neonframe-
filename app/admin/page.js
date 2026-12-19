@@ -134,6 +134,7 @@ function ThemeVars() {
       }
       .nf-back { display: none; }
       .nf-sz-l { display: none; }
+      .nf-segb:hover { color: var(--text) !important; background: #1f2229 !important; }
       .nf-admin[data-theme='dark'], .nf-admin[data-theme='dark'] * { color-scheme:dark; scrollbar-color:#3a3d46 transparent; }
       .nf-admin[data-theme='dark'] { --bg:#0f1115; --bg-alt:#16181d; --panel:#1a1c22; --border:#2b2e36; --text:#f3f4f6; --text-muted:#9ca3af; --text-faint:#71757f; --input-bg:#20222a; --email-bg:#132732; --email-border:#3a7ca844; }
     `}</style>
@@ -1781,11 +1782,13 @@ function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTh
       <div className="nf-top" style={{ position: 'relative', background: 'var(--bg)', height: 68, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
           <style>{'.nf-logo{height:48px;width:auto;display:block}@media(max-width:899px){.nf-logo{height:42px}}'}</style><img className="nf-logo" src="/neonframe-logo.png" alt="NeonFrame" title="Zur Startseite" onClick={() => setTab('home')} style={{ cursor: 'pointer' }} />
-          <button onClick={() => setTab('create')} style={{ padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600, border: 'none', background: 'transparent', color: '#9ca3af', cursor: 'pointer', fontFamily: 'inherit' }}>Erstellen</button>
-          <button style={{ position: 'relative', padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700, border: `1px solid ${M_NEON}66`, background: `${M_NEON}1a`, color: M_NEON, cursor: 'default', fontFamily: 'inherit' }}>
+          <div style={{ display: 'flex', gap: 4, padding: 4, border: '1px solid var(--border)', borderRadius: 12 }}>
+          <button className="nf-segb" onClick={() => setTab('create')} style={{ padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600, border: 'none', background: 'transparent', color: '#9ca3af', cursor: 'pointer', fontFamily: 'inherit' }}>Erstellen</button>
+          <button style={{ position: 'relative', padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700, border: 'none', background: '#2a2d35', color: 'var(--text)', cursor: 'default', fontFamily: 'inherit' }}>
             Verwalten
             {due > 0 && <span style={{ position: 'absolute', top: -7, right: -9, background: '#dc2626', color: '#fff', borderRadius: 10, minWidth: 18, height: 18, fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 4px' }}>{due}</span>}
           </button>
+          </div>
         </div>
         <HeadUser setTab={setTab} onLogout={onLogout} />
       </div>
@@ -2309,11 +2312,13 @@ function CreatePage(p) {
       <div className="nf-top" style={{ position: 'relative', background: 'var(--bg)', height: 68, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid var(--border)', position: 'sticky', top: 0, zIndex: 50 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
           <style>{'.nf-logo{height:48px;width:auto;display:block}@media(max-width:899px){.nf-logo{height:42px}}'}</style><img className="nf-logo" src="/neonframe-logo.png" alt="NeonFrame" title="Zur Startseite" onClick={() => setTab('home')} style={{ cursor: 'pointer' }} />
-          <button style={{ padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700, border: `1px solid ${C_NEON}66`, background: `${C_NEON}1a`, color: C_NEON, cursor: 'default', fontFamily: 'inherit' }}>Erstellen</button>
-          <button onClick={() => setTab('manage')} style={{ position: 'relative', padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600, border: 'none', background: 'transparent', color: '#9ca3af', cursor: 'pointer', fontFamily: 'inherit' }}>
+          <div style={{ display: 'flex', gap: 4, padding: 4, border: '1px solid var(--border)', borderRadius: 12 }}>
+          <button style={{ padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700, border: 'none', background: '#2a2d35', color: 'var(--text)', cursor: 'default', fontFamily: 'inherit' }}>Erstellen</button>
+          <button className="nf-segb" onClick={() => setTab('manage')} style={{ position: 'relative', padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600, border: 'none', background: 'transparent', color: '#9ca3af', cursor: 'pointer', fontFamily: 'inherit' }}>
             Verwalten
             {red > 0 && <span style={{ position: 'absolute', top: -6, right: -8, background: '#dc2626', color: '#fff', borderRadius: 10, minWidth: 18, height: 18, fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 4px', lineHeight: 1 }}>{red}</span>}
           </button>
+          </div>
         </div>
         <HeadUser setTab={setTab} onLogout={onLogout} />
       </div>
