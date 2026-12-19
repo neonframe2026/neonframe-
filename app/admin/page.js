@@ -109,7 +109,7 @@ function ThemeVars() {
         .nf-admin .nf-top { padding: 0 10px !important; height: 56px !important; gap: 6px; }
         .nf-admin .nf-top > div { gap: 4px !important; }
         .nf-admin .nf-top img { height: 30px !important; }
-        .nf-admin .nf-top button { padding: 7px 10px !important; }
+        .nf-admin .nf-top button:not(.nf-hb):not(.nf-hu) { padding: 7px 10px !important; }
         .nf-admin .nf-logout { display: none !important; }
         .nf-admin .nf-g3 { grid-template-columns: minmax(0,1fr) !important; }
         .nf-admin .nf-cmain { padding: 18px 12px 40px !important; }
@@ -780,7 +780,7 @@ function HeadUser({ setTab, onLogout }) {
   const mi = { display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', background: 'none', border: 0, color: '#e9eef7', padding: '10px 10px', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
   return (
     <div ref={ref} style={{ display: 'flex', gap: 8, alignItems: 'center', position: 'relative' }}>
-      <style>{'.nf-hb{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:none;color:var(--text);cursor:pointer;transition:border-color .15s}.nf-hb:hover,.nf-hu:hover,.nf-hu.on{border-color:#2f6bff}.nf-hu{display:flex;align-items:center;gap:9px;padding:4px 10px 4px 4px;border-radius:99px;border:1px solid var(--border);background:none;color:#e9eef7;cursor:pointer;font-family:inherit;transition:border-color .15s}.nf-hm button:hover{background:var(--bg-alt)!important}@media(min-width:900px){.nf-hb{width:41px;height:41px;border-radius:12px}.nf-hb svg{width:19px;height:19px}.nf-hu{padding:4px 12px 4px 4px;gap:10px}.nf-hu>span:first-child{width:35px!important;height:35px!important;font-size:12.5px!important}.nf-hu .t b{font-size:14px!important}.nf-hu .t small{font-size:11.5px!important}}@media(max-width:600px){.nf-hu .t,.nf-hu .c{display:none}.nf-hu{padding:0 4px}}'}</style>
+      <style>{'.nf-hb{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:none;color:var(--text);cursor:pointer;transition:border-color .15s}.nf-hb:hover,.nf-hu:hover,.nf-hu.on{border-color:#2f6bff}.nf-hu{display:flex;align-items:center;gap:9px;padding:4px 10px 4px 4px;border-radius:99px;border:1px solid var(--border);background:none;color:#e9eef7;cursor:pointer;font-family:inherit;transition:border-color .15s}.nf-hm button:hover{background:var(--bg-alt)!important}@media(min-width:900px){.nf-hb{width:41px;height:41px;border-radius:12px}.nf-hb svg{width:19px;height:19px}.nf-hu{padding:4px 12px 4px 4px;gap:10px}.nf-hu>span:first-child{width:35px!important;height:35px!important;font-size:12.5px!important}.nf-hu .t b{font-size:14px!important}.nf-hu .t small{font-size:11.5px!important}}@media(max-width:600px){.nf-hu .t,.nf-hu .c{display:none!important}.nf-hu{padding:4px!important}}'}</style>
       <button type="button" className="nf-hb" title="Aktualisieren" aria-label="Aktualisieren" onClick={() => window.location.reload()}>{ico(<><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></>)}</button>
       <button type="button" className="nf-hb" title="Freigaben in der Zentrale" aria-label="Freigaben" onClick={() => setTab('zentrale')}>{ico(<><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></>)}</button>
       <button type="button" className={'nf-hu' + (open ? ' on' : '')} onClick={() => setOpen(o => !o)}>
