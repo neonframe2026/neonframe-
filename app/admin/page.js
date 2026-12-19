@@ -853,7 +853,7 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
         }
       `}</style>
       <div style={{ background: '#0a0a0a', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: '1px solid #1f2937' }}>
-        <b style={{ fontSize: 20, color: '#fff' }}>Neon<span style={{ color: '#3aa0ff' }}>Frame</span></b>
+        <img src="/neonframe-logo.png" alt="NeonFrame" style={{ height: 44, display: 'block' }} />
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <button className="nf-logout" onClick={onLogout} style={{ background: 'transparent', border: '1px solid #2b2e36', color: '#9ca3af', borderRadius: 8, padding: '8px 14px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>Abmelden</button>
@@ -1632,6 +1632,7 @@ function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTh
   const [sel, setSel] = useState(initialSel || null)
   const [editing, setEditing] = useState(null)
   const [open, setOpen] = useState(!!initialSel)
+  useEffect(() => { try { if (sel) sessionStorage.setItem('nf_sel', String(sel)); sessionStorage.setItem('nf_st', st || '') } catch {} }, [sel, st])
 
   const ql = q.toLowerCase()
   const list = offers.filter(o =>
@@ -1719,7 +1720,7 @@ function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTh
 
       <div className="nf-top" style={{ background: '#0a0a0a', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #1f2937', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <img src="https://cdn.shopify.com/s/files/1/0922/0911/9605/files/neonframe-logo-black-background_800x800.png?v=1778426735" alt="NeonFrame" title="Zur Startseite" onClick={() => setTab('home')} style={{ height: 40, cursor: 'pointer' }} />
+          <img src="/neonframe-logo.png" alt="NeonFrame" title="Zur Startseite" onClick={() => setTab('home')} style={{ height: 44, cursor: 'pointer', display: 'block' }} />
           <button onClick={() => setTab('create')} style={{ padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600, border: 'none', background: 'transparent', color: '#9ca3af', cursor: 'pointer', fontFamily: 'inherit' }}>Erstellen</button>
           <button style={{ position: 'relative', padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700, border: `1px solid ${M_NEON}66`, background: `${M_NEON}1a`, color: M_NEON, cursor: 'default', fontFamily: 'inherit' }}>
             Verwalten
@@ -2250,7 +2251,7 @@ function CreatePage(p) {
 
       <div className="nf-top" style={{ background: '#0a0a0a', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #1f2937', position: 'sticky', top: 0, zIndex: 50 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <img src="https://cdn.shopify.com/s/files/1/0922/0911/9605/files/neonframe-logo-black-background_800x800.png?v=1778426735" alt="NeonFrame" title="Zur Startseite" onClick={() => setTab('home')} style={{ height: 40, cursor: 'pointer' }} />
+          <img src="/neonframe-logo.png" alt="NeonFrame" title="Zur Startseite" onClick={() => setTab('home')} style={{ height: 44, cursor: 'pointer', display: 'block' }} />
           <button style={{ padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700, border: `1px solid ${C_NEON}66`, background: `${C_NEON}1a`, color: C_NEON, cursor: 'default', fontFamily: 'inherit' }}>Erstellen</button>
           <button onClick={() => setTab('manage')} style={{ position: 'relative', padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600, border: 'none', background: 'transparent', color: '#9ca3af', cursor: 'pointer', fontFamily: 'inherit' }}>
             Verwalten
@@ -2476,6 +2477,8 @@ export default function AdminPage() {
   // Woher kam man in die Einstellungen? (Startseite oder Zentrale) -> Zurück führt dorthin
   const prevTab = useRef('home')
   useEffect(() => { if (tab === 'home' || tab === 'zentrale') prevTab.current = tab }, [tab])
+  // Bei F5 wieder dort landen, wo man war (nur in diesem Tab gespeichert)
+  useEffect(() => { try { sessionStorage.setItem('nf_tab', tab) } catch {} }, [tab])
   const [updateId, setUpdateId] = useState('')
   const [manageSel, setManageSel] = useState(null)
   const [previewTab, setPreviewTab] = useState('angebot')
@@ -2807,7 +2810,17 @@ h1{font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.02em;margin-b
     const sp = new URLSearchParams(window.location.search)
     const of = sp.get('offer'); if (of) { setManageSel(of); setTab('manage'); window.history.replaceState(null, '', window.location.pathname); return }
     const u = sp.get('tncupdate'); if (u) { setUpdateId(u); setTab('tncupdate'); window.history.replaceState(null, '', window.location.pathname); return }
-    const t = sp.get('tnc'); if (!t) return
+    const t = sp.get('tnc')
+    if (!t) {
+      try {
+        const last = sessionStorage.getItem('nf_tab')
+        if (['zentrale', 'manage', 'settings', 'stats', 'bericht', 'content', 'ads', 'wissen'].includes(last)) {
+          if (last === 'manage') { const ls = sessionStorage.getItem('nf_sel'); if (ls) setManageSel(ls); setManageStatus(sessionStorage.getItem('nf_st') || '') }
+          setTab(last)
+        }
+      } catch {}
+      return
+    }
     setTab('create'); setTncLink(t)
     handleTNC(t, { project: sp.get('project') || '', email: sp.get('email') || '' })
     window.history.replaceState(null, '', window.location.pathname)
