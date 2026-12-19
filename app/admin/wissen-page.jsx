@@ -48,7 +48,7 @@ export default function WissenPage({ onBack, embedded }) {
 
   const css = `
   .nfw{position:fixed;inset:0;overflow:auto;background:var(--b);color:var(--f);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif}
-  .nfw{--b:#f3f5f9;--s:#fff;--s2:#f7f9fc;--l:#e3e8f0;--f:#0f1726;--m:#6b7a93;--a:#2f80ed}.nfw.dark{--b:#0b0f17;--s:#121826;--s2:#0f1520;--l:#232c3d;--f:#e9eef7;--m:#8b97ad;--a:#7fc4ff}
+  .nfw{--b:#f3f5f9;--s:#fff;--s2:#f7f9fc;--l:#e3e8f0;--f:#0f1726;--m:#6b7a93;--a:#2f80ed}.nfw.dark{--b:#0f141e;--s:#161d2b;--s2:#131927;--l:#232c3d;--f:#e9eef7;--m:#8b97ad;--a:#7fc4ff}
   .nfw .wrap{max-width:980px;margin:0 auto;padding:26px 16px 60px;display:grid;gap:18px}
   .nfw.emb{position:static;inset:auto;overflow:visible;background:none}.nfw.emb .wrap{max-width:none;padding:0}
   .nfw .back{color:var(--m);font-size:13px;cursor:pointer;background:none;border:0;padding:0;text-align:left;width:max-content;font-family:inherit}
