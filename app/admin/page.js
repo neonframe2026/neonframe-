@@ -852,8 +852,8 @@ function HomePage({ offers, setTab, setManageStatus, theme, toggleTheme, onLogou
           .nf-h2{gap:10px;margin:2px 0!important}.nf-st{padding:12px 14px!important;gap:12px!important}.nf-st>span:first-child{width:38px!important;height:38px!important;font-size:19px!important}.nf-st>span:last-child{display:none}.nf-stn{font-size:23px!important}
         }
       `}</style>
-      <div style={{ position: 'relative', background: '#0a0a0a', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: '1px solid #1f2937' }}>
-        <style>{'.nf-logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:54px;display:block}@media(max-width:899px){.nf-logo{position:static;transform:none;height:42px}}'}</style>
+      <div style={{ position: 'relative', background: '#0a0a0a', height: 78, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', borderBottom: '1px solid #1f2937' }}>
+        <style>{'.nf-logo{height:58px;width:auto;display:block}@media(max-width:899px){.nf-logo{height:46px}}'}</style>
         <img className="nf-logo" src="/neonframe-logo.png" alt="NeonFrame" />
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
@@ -1719,9 +1719,9 @@ function ManagePage({ offers, loadingOffers, loadOffers, setTab, theme, toggleTh
       <MCSS />
       {editing && <EditModal offer={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); loadOffers() }} />}
 
-      <div className="nf-top" style={{ position: 'relative', background: '#0a0a0a', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #1f2937', flexShrink: 0 }}>
+      <div className="nf-top" style={{ position: 'relative', background: '#0a0a0a', height: 78, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #1f2937', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <style>{'.nf-logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:54px;display:block}@media(max-width:899px){.nf-logo{position:static;transform:none;height:42px}}'}</style><img className="nf-logo" src="/neonframe-logo.png" alt="NeonFrame" title="Zur Startseite" onClick={() => setTab('home')} style={{ cursor: 'pointer' }} />
+          <style>{'.nf-logo{height:58px;width:auto;display:block}@media(max-width:899px){.nf-logo{height:46px}}'}</style><img className="nf-logo" src="/neonframe-logo.png" alt="NeonFrame" title="Zur Startseite" onClick={() => setTab('home')} style={{ cursor: 'pointer' }} />
           <button onClick={() => setTab('create')} style={{ padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600, border: 'none', background: 'transparent', color: '#9ca3af', cursor: 'pointer', fontFamily: 'inherit' }}>Erstellen</button>
           <button style={{ position: 'relative', padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700, border: `1px solid ${M_NEON}66`, background: `${M_NEON}1a`, color: M_NEON, cursor: 'default', fontFamily: 'inherit' }}>
             Verwalten
@@ -2250,9 +2250,9 @@ function CreatePage(p) {
       )}
       {ask && <NPPublishModal info={info} onClose={() => setAsk(false)} onPublish={publish} onNew={() => { setAsk(false); resetForm(); setTncLink('') }} onOpen={(id) => { setAsk(false); resetForm(); setTncLink(''); onOpenOffer(id) }} />}
 
-      <div className="nf-top" style={{ position: 'relative', background: '#0a0a0a', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #1f2937', position: 'sticky', top: 0, zIndex: 50 }}>
+      <div className="nf-top" style={{ position: 'relative', background: '#0a0a0a', height: 78, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', borderBottom: '1px solid #1f2937', position: 'sticky', top: 0, zIndex: 50 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <style>{'.nf-logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:54px;display:block}@media(max-width:899px){.nf-logo{position:static;transform:none;height:42px}}'}</style><img className="nf-logo" src="/neonframe-logo.png" alt="NeonFrame" title="Zur Startseite" onClick={() => setTab('home')} style={{ cursor: 'pointer' }} />
+          <style>{'.nf-logo{height:58px;width:auto;display:block}@media(max-width:899px){.nf-logo{height:46px}}'}</style><img className="nf-logo" src="/neonframe-logo.png" alt="NeonFrame" title="Zur Startseite" onClick={() => setTab('home')} style={{ cursor: 'pointer' }} />
           <button style={{ padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700, border: `1px solid ${C_NEON}66`, background: `${C_NEON}1a`, color: C_NEON, cursor: 'default', fontFamily: 'inherit' }}>Erstellen</button>
           <button onClick={() => setTab('manage')} style={{ position: 'relative', padding: '7px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600, border: 'none', background: 'transparent', color: '#9ca3af', cursor: 'pointer', fontFamily: 'inherit' }}>
             Verwalten
