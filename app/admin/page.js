@@ -108,6 +108,8 @@ function ThemeVars() {
       @media (max-width: 760px) {
         .nf-admin .nf-top { padding: 0 10px !important; height: 56px !important; gap: 6px; }
         .nf-admin .nf-top > div { gap: 4px !important; }
+        .nf-admin .nf-top > div:first-child { gap: 12px !important; }
+        .nf-admin .nf-acts { flex-direction: column; align-items: flex-start; }
         .nf-admin .nf-top img { height: 30px !important; }
         .nf-admin .nf-top button:not(.nf-hb):not(.nf-hu) { padding: 7px 10px !important; }
         .nf-admin .nf-logout { display: none !important; }
@@ -1605,13 +1607,15 @@ function MDetail({ o, onEdit, onContact, onReview, onDiscount, onDiscReminder, o
             <MDateTxt o={o} />
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="nf-acts" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <MPause o={o} onReload={onReload} />
           <MBlackWeek o={o} onReload={onReload} />
+          <div style={{ display: 'flex', gap: 8 }}>
           <MB onClick={onEdit}>✏️ Bearbeiten</MB>
           {NF_TEST_MODE && <MContactMenu o={o} onContact={onContact} onReview={onReview} onDiscount={onDiscount} onDiscReminder={onDiscReminder} onMail={onMail} />}
           <MB onClick={onToggle}>{o.published ? 'Deaktivieren' : 'Aktivieren'}</MB>
           <MB kind="del" onClick={onDelete} title="Löschen">🗑</MB>
+          </div>
         </div>
       </div>
 
