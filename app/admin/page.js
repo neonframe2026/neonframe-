@@ -889,6 +889,29 @@ const MTncTag = ({ o }) => {
   const c = mTncPaid(o) ? '#10b981' : '#f59e0b'
   return <span style={{ fontSize: 10.5, fontWeight: 800, color: c, border: `1px solid ${c}88`, background: `${c}1a`, borderRadius: 6, padding: '2px 7px', whiteSpace: 'nowrap' }}>{mTncPaid(o) ? '✓ TNC GEKAUFT' : '🛒 BEI TNC KAUFEN'}</span>
 }
+// Lieferadresse aus Shopify, jedes Feld einzeln zum Kopieren (für das TNC-Bestellformular)
+function MTncAddr({ o }) {
+  const j = useMOrderDetails(o)
+  const [hit, setHit] = useState('')
+  const a = j?.order?.shipping
+  if (!a) return <div style={{ flexBasis: '100%', fontSize: 12, color: 'var(--text-faint)' }}>{j ? 'Keine Lieferadresse in Shopify gefunden' : 'Lädt Lieferadresse …'}</div>
+  const street = String(a.address1 || '').trim()
+  const m = street.match(/^(.*?)[\s,]*(\d+\s*[a-zA-Z]?(?:\s*[-/]\s*\d+\s*[a-zA-Z]?)?)$/)
+  const f = [['Name', a.name], ['Firma', a.company], ['Straße', m ? m[1] : street], ['Hausnummer', m ? m[2].replace(/\s+/g, '') : ''], ['Adresszusatz', a.address2], ['PLZ', a.zip], ['Ort', a.city]].filter(x => String(x[1] || '').trim())
+  const cp = (k, v) => { navigator.clipboard?.writeText(String(v).trim()); setHit(k); setTimeout(() => setHit(''), 1200) }
+  return (
+    <div style={{ flexBasis: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 8 }}>
+      <div style={{ gridColumn: '1 / -1', fontSize: 11, fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '.06em' }}>LIEFERADRESSE FÜR TNC · ANTIPPEN ZUM KOPIEREN</div>
+      {f.map(([k, v]) => (
+        <button key={k} type="button" onClick={() => cp(k, v)} style={{ textAlign: 'left', minWidth: 0, border: `1px solid ${hit === k ? '#10b981' : 'var(--border)'}`, background: 'var(--bg-alt)', color: 'var(--text)', borderRadius: 10, padding: '8px 10px', cursor: 'pointer', fontFamily: 'inherit' }}>
+          <span style={{ display: 'block', fontSize: 10.5, fontWeight: 700, color: hit === k ? '#10b981' : 'var(--text-muted)' }}>{hit === k ? '✓ Kopiert' : k}</span>
+          <span style={{ display: 'block', fontSize: 14, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{String(v).trim()}</span>
+        </button>
+      ))}
+      <div style={{ gridColumn: '1 / -1', fontSize: 11.5, color: 'var(--text-muted)' }}>📱 iPhone-Tipp: Öffnet sich TNC in der App, unten rechts auf das Safari-Symbol tippen. Dann zwischen Safari und Zentrale wechseln.</div>
+    </div>
+  )
+}
 function MTncBox({ o }) {
   if (!mBought(o)) return null
   const paid = mTncPaid(o), url = mTncUrl(o), c = paid ? '#10b981' : '#f59e0b'
@@ -902,6 +925,7 @@ function MTncBox({ o }) {
         <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 3 }}>{sub}{!url && ' · keine TNC-Nummer hinterlegt'}</div>
       </div>
       {url && <a href={url} target="_blank" rel="noopener noreferrer" style={{ flex: '1 0 190px', maxWidth: 300, textAlign: 'center', textDecoration: 'none', borderRadius: 10, padding: '11px 16px', fontSize: 13, fontWeight: 800, ...(paid ? { background: 'var(--bg-alt)', color: 'var(--text)', border: '1px solid var(--border)' } : { background: 'linear-gradient(90deg,#f59e0b,#f97316)', color: '#1a0f00' }) }}>{paid ? 'TNC-Bestellung ansehen' : 'Bei TNC bestellen →'}</a>}
+      {!paid && <MTncAddr o={o} />}
     </div>
   )
 }
